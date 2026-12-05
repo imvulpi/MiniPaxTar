@@ -41,21 +41,21 @@ mptar_size_t mptar_strnlen(const char* str, mptar_size_t max_limit) {
 __attribute__((no_builtin("strncpy")))
 char* mptar_strncpy(char* dst, const char* src, mptar_size_t n) {
     if (dst == MPTAR_NULL || n == 0) return dst;
-    
+
     mptar_size_t i = 0;
-    
+
     if (src != MPTAR_NULL) {
         while (i < n && src[i] != '\0') {
             dst[i] = src[i];
             i++;
         }
     }
-    
+
     while (i < n) {
         dst[i] = '\0';
         i++;
     }
-    
+
     return dst;
 }
 #endif
@@ -64,10 +64,10 @@ char* mptar_strncpy(char* dst, const char* src, mptar_size_t n) {
 __attribute__((no_builtin("memcpy")))
 void mptar_memcpy(void* dest, const void* src, mptar_size_t n) {
     if (!dest || !src || n == 0) return;
-    
+
     char* d = (char*)dest;
     const char* s = (const char*)src;
-    
+
     mptar_size_t i = 0;
     for ( ; i < n; i++) {
         d[i] = s[i];
@@ -79,7 +79,7 @@ void mptar_memcpy(void* dest, const void* src, mptar_size_t n) {
 __attribute__((no_builtin("memset")))
 void mptar_memset(void* data, char value, mptar_size_t amount) {
     if (!data || amount == 0) return;
-    
+
     char* bytes = (char*)data;
     mptar_size_t i = 0;
     for ( ; i < amount; i++) {
@@ -92,11 +92,11 @@ void mptar_memset(void* data, char value, mptar_size_t amount) {
 __attribute__((no_builtin("memcmp")))
 int mptar_memcmp(const void* s1, const void* s2, mptar_size_t size) {
     if (!s1 || !s2 || size == 0) return 0;
-    
+
     const unsigned char* p1 = (const unsigned char*)s1;
     const unsigned char* p2 = (const unsigned char*)s2;
 
-    mptar_size_t i = 0; 
+    mptar_size_t i = 0;
     for (; i < size; i++) {
         if (p1[i] != p2[i]) {
             return (p1[i] < p2[i]) ? -1 : 1;
@@ -119,7 +119,7 @@ int mptar_memcmp(const void* s1, const void* s2, mptar_size_t size) {
 #if (!defined(MPTAR_CUSTOM_U64TOA) && !defined(mptar_u64toa)) || defined(DOXYGEN_DOCS)
 /**
  * \brief Converts an unsigned 64-bit integer into a null-terminated ASCII string.
- * \details Formats the numeric value as a string and guarantees a null-terminated 
+ * \details Formats the numeric value as a string and guarantees a null-terminated
  *          output within the specified buffer size.
  * \note This function can be overridden by defining \ref mptar_u64toa.
  * \param value The 64-bit unsigned integer to convert.
@@ -174,7 +174,7 @@ extern char* mptar_u64toa(mptar_uint64 value, char* str, mptar_size_t str_size, 
 #if (!defined(MPTAR_CUSTOM_I64TOA) && !defined(mptar_i64toa)) || defined(DOXYGEN_DOCS)
 /**
  * \brief Converts a signed 64-bit integer into a string representation.
- * \details Formats the numeric value as a decimal (or signed) string, including a negative sign 
+ * \details Formats the numeric value as a decimal (or signed) string, including a negative sign
  *          when applicable, and guarantees a null-terminated output within the specified buffer size.
  * \note This function can be overridden by defining \ref mptar_i64toa.
  * \param value The 64-bit signed integer to convert.
@@ -185,7 +185,7 @@ extern char* mptar_u64toa(mptar_uint64 value, char* str, mptar_size_t str_size, 
  */
 static char* mptar_i64toa(mptar_int64 value, char* buf, mptar_size_t buf_size, int *out_err) {
     if (out_err) *out_err = MPTAR_OK;
-    
+
     if (buf == MPTAR_NULL || buf_size <= 1) {
         if (out_err) *out_err = MPTAR_ERR_INVALID_ARG;
         return MPTAR_NULL;
@@ -198,7 +198,7 @@ static char* mptar_i64toa(mptar_int64 value, char* buf, mptar_size_t buf_size, i
         } else {
             abs_val = (mptar_uint64)(-value);
         }
-        
+
         char* result = mptar_u64toa(abs_val, buf + 1, buf_size - 1, out_err);
         if (result == MPTAR_NULL) {
             return MPTAR_NULL;
@@ -217,11 +217,11 @@ extern char* mptar_i64toa(mptar_int64 value, char* buf, mptar_size_t buf_size, i
 #ifndef mptar_stream_write_zeroes
 /**
  * \brief Writes a specified number of zero bytes to the underlying stream.
- * \details Iteratively writes zero-filled blocks to the output stream via the writer's 
+ * \details Iteratively writes zero-filled blocks to the output stream via the writer's
  *          configured callback until the required amount is fully satisfied.
  * \note This function can be overridden by defining \c mptar_stream_write_zeroes.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param ctx Pointer to initialized writer context containing the I/O callback.
  * \param amount Number of zero-bytes required to write to the stream.
@@ -231,7 +231,7 @@ static int mptar_stream_write_zeroes(mptar_writer* ctx, mptar_size_t amount) {
     if (!ctx) return MPTAR_ERR_INVALID_ARG;
     if (amount == 0) return MPTAR_OK;
 
-    const char zero_chunk[16] = {0}; 
+    const char zero_chunk[16] = {0};
     mptar_size_t total_written = 0;
 
     while (total_written < amount) {
@@ -252,12 +252,12 @@ extern int mptar_stream_write_zeroes(mptar_writer* ctx, mptar_size_t padding_nee
 #ifndef mptar_pax_calculate_record_len
 /**
  * \brief Calculates the exact encoded length of a PAX extended header record including its length prefix.
- * \details PAX records use a variable-length format where the record length prefix includes itself 
- *          in the byte count. This function computes the final length dynamically, accounting for 
+ * \details PAX records use a variable-length format where the record length prefix includes itself
+ *          in the byte count. This function computes the final length dynamically, accounting for
  *          digit length boundary shifts.
  * \note This function can be overridden by defining \c mptar_pax_calculate_record_len.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param data_len Length of the PAX record data payload (excluding the length prefix itself).
  * \return The total length of the PAX record in bytes, or 0 if \p data_len exceeds \ref MPTAR_PAX_MAX_DATA_LEN.
@@ -277,7 +277,7 @@ static mptar_uint32 mptar_pax_calculate_record_len(mptar_uint32 data_len) {
     else if (data_len >= 10U)         digits = 2;
 
     mptar_uint32 total = data_len + digits;
-    
+
     mptar_uint32 final_digits = 1;
     if      (total >= 1000000000U) final_digits = 10;
     else if (total >= 100000000U)  final_digits = 9;
@@ -298,11 +298,11 @@ extern mptar_uint32 mptar_pax_calculate_record_len(mptar_uint32 data_len);
 #ifndef mptar_pax_format_time
 /**
  * \brief Formats a timestamp with fractional nanoseconds into a PAX-compatible string representation.
- * \details Formats a seconds integer combined with optional nanoseconds into a standard fractional 
+ * \details Formats a seconds integer combined with optional nanoseconds into a standard fractional
  *          seconds string format (e.g., seconds.nanoseconds), handling padding and trailing zero truncation.
  * \note This function can be overridden by defining \c mptar_pax_format_time.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param sec The signed 64-bit seconds component of the timestamp.
  * \param nsec The unsigned 32-bit nanoseconds component of the timestamp.
@@ -336,7 +336,7 @@ static char* mptar_pax_format_time(mptar_int64 sec, mptar_uint32 nsec, char* str
     mptar_u64toa(nsec, nsec_buf, sizeof(nsec_buf), &nsec_err);
     if (nsec_err != MPTAR_OK) {
         if(out_err) *out_err = MPTAR_ERR_NS_CONVERSION_FAILED;
-        return str; 
+        return str;
     }
 
     mptar_size_t nsec_len = mptar_strlen(nsec_buf);
@@ -373,11 +373,11 @@ extern char* mptar_pax_format_time(mptar_int64 sec, mptar_uint32 nsec, char* str
 #ifndef mptar_pax_stream_record
 /**
  * \brief Streams a single PAX extended header record to the underlying output storage.
- * \details Formats and writes the variable-length PAX record components in sequence 
+ * \details Formats and writes the variable-length PAX record components in sequence
  *          (`[size] [space] [keyword] [=] [value] [\n]`) via the writer's I/O stream callback.
  * \note This function can be overridden by defining \c mptar_pax_stream_record.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param ctx Pointer to initialized writer context containing the I/O callback and user data.
  * \param record_size Total pre-calculated byte length of the PAX record.
@@ -408,12 +408,12 @@ extern int mptar_pax_stream_record(mptar_writer* ctx, mptar_uint32 record_size, 
 #ifndef mptar_write_octal_field
 /**
  * \brief Formats and serializes an integer value into a USTAR/tar header field as an octal string or binary representation.
- * \details Safely converts a 64-bit integer into its standard octal string format (including null termination or padding). 
- *          If the value exceeds the maximum capacity of the available octal character width, it automatically falls back 
+ * \details Safely converts a 64-bit integer into its standard octal string format (including null termination or padding).
+ *          If the value exceeds the maximum capacity of the available octal character width, it automatically falls back
  *          to the standard tar binary encoding extension (setting the high-bit flag and a binary value in big endian).
  * \note This function can be overridden by defining \c mptar_write_octal_field.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param dst Pointer to the destination header field buffer.
  * \param value The 64-bit unsigned integer value to write.
@@ -423,9 +423,9 @@ static void mptar_write_octal_field(char* dst, mptar_uint64 value, mptar_size_t 
 {
     if(dst == MPTAR_NULL || size == 0) return;
 
-    mptar_size_t octal_digits = size - 1; 
+    mptar_size_t octal_digits = size - 1;
     mptar_uint64 max_octal_val = 0;
-    
+
     if (octal_digits >= MPTAR_MAX_OCTAL_DIGITS_64) {
         max_octal_val = MPTAR_UINT64_MAX;
     } else {
@@ -462,11 +462,11 @@ extern void mptar_write_octal_field(char* dst, mptar_uint64 value, mptar_size_t 
 #ifndef mptar_calculate_header_checksum
 /**
  * \brief Calculates the standard POSIX USTAR header checksum value.
- * \details Computes the sum of all bytes in the 512-byte tar header block, treating the checksum field 
+ * \details Computes the sum of all bytes in the 512-byte tar header block, treating the checksum field
  *          itself as if it were filled with space characters (ASCII 32) according to the USTAR standard specification.
  * \note This function can be overridden by defining \c mptar_calculate_header_checksum.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param header_block Pointer to the 512-byte USTAR header block buffer.
  * \return The calculated unsigned 32-bit checksum value, or 0 if \p header_block is \ref MPTAR_NULL.
@@ -475,7 +475,7 @@ static mptar_uint32 mptar_calculate_header_checksum(char* header_block){
     if (header_block == MPTAR_NULL) return 0;
 
     const unsigned char* block = (const unsigned char*)header_block;
-    mptar_uint32 sum = 0;    
+    mptar_uint32 sum = 0;
 
     mptar_uint16 i = 0;
     for ( ; i < MPTAR_CHECKSUM_OFFSET; i++) {
@@ -483,12 +483,12 @@ static mptar_uint32 mptar_calculate_header_checksum(char* header_block){
     }
 
     /* Hardcoded constant value for the 8 space characters (8 * 32) */
-    sum += MPTAR_SPACE_CHECKSUM_VAL; 
+    sum += MPTAR_SPACE_CHECKSUM_VAL;
 
     for (i = MPTAR_CHECKSUM_END_OFFSET; i < MPTAR_USTAR_HEADER_SIZE; i++) {
         sum += block[i];
     }
-    
+
     return sum;
 }
 #else
@@ -498,12 +498,12 @@ extern mptar_uint32 mptar_calculate_header_checksum(char* header_block);
 #ifndef mptar_write_header_checksum
 /**
  * \brief Computes and writes the standard POSIX USTAR header checksum into its designated block field.
- * \details Calculates the checksum using \ref mptar_calculate_header_checksum, serializes it into 
- *          an octal field format via \ref mptar_write_octal_field, and applies the trailing space/null terminator 
+ * \details Calculates the checksum using \ref mptar_calculate_header_checksum, serializes it into
+ *          an octal field format via \ref mptar_write_octal_field, and applies the trailing space/null terminator
  *          padding mandated by the USTAR header specification.
  * \note This function can be overridden by defining \c mptar_write_header_checksum.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param header_block Pointer to the 512-byte USTAR header block buffer.
  */
@@ -520,12 +520,12 @@ extern void mptar_write_header_checksum(char* header_block);
 #ifndef mptar_can_path_fit_ustar
 /**
  * \brief Checks whether a given file path can fit into the standard POSIX USTAR header path and prefix fields.
- * \details Validates if the total path length fits within the standard name field, or if it can be 
- *          successfully split at a directory separator (`/`) into the USTAR prefix and name fields without 
+ * \details Validates if the total path length fits within the standard name field, or if it can be
+ *          successfully split at a directory separator (`/`) into the USTAR prefix and name fields without
  *          violating field length restrictions.
  * \note This function can be overridden by defining \c mptar_can_path_fit_ustar.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param path Pointer to the character string representing the file path.
  * \param len Number of bytes/characters in the path string.
@@ -537,22 +537,22 @@ static bool mptar_can_path_fit_ustar(const char* path, mptar_size_t len) {
     if (len <= MPTAR_USTAR_SIZE_NAME) {
         return true;
     }else if (len > (MPTAR_USTAR_SIZE_PREFIX + 1 + MPTAR_USTAR_SIZE_NAME)) {
-        return false; 
+        return false;
     }
 
     mptar_size_t i = len - 1;
     for ( ; i > 0; i--) {
         mptar_size_t name_len = len - i - 1;
-        
+
         if (name_len > MPTAR_USTAR_SIZE_NAME) {
-            break; 
+            break;
         }
 
         if (path[i] == '/') {
             mptar_size_t prefix_len = i;
-            
+
             if (prefix_len <= MPTAR_USTAR_SIZE_PREFIX && name_len <= MPTAR_USTAR_SIZE_NAME) {
-                return true; 
+                return true;
             }
         }
     }
@@ -566,13 +566,13 @@ extern bool mptar_can_path_fit_ustar(const char* path, mptar_size_t len);
 #ifndef mptar_write_ustar_path
 /**
  * \brief Writes and splits a file path into the standard POSIX USTAR header name and prefix fields.
- * \details Serializes a full file path into the USTAR header fields. If the path fits within the 
- *          standard name limits, it is written directly. If it exceeds standard name size but can be split 
- *          at a directory separator, it populates both the prefix and name fields. If it cannot fit within 
+ * \details Serializes a full file path into the USTAR header fields. If the path fits within the
+ *          standard name limits, it is written directly. If it exceeds standard name size but can be split
+ *          at a directory separator, it populates both the prefix and name fields. If it cannot fit within
  *          USTAR boundaries at all, it truncates the name and signals that a PAX extended header is required.
  * \note This function can be overridden by defining \c mptar_write_ustar_path.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param header_name Pointer to the destination USTAR header name field buffer.
  * \param header_prefix Pointer to the destination USTAR header prefix field buffer (optional, may be \ref MPTAR_NULL).
@@ -614,7 +614,7 @@ static int mptar_write_ustar_path(char* header_name, char* header_prefix, const 
 
             if (prefix_part_len <= MPTAR_USTAR_SIZE_PREFIX && name_part_len <= MPTAR_USTAR_SIZE_NAME) {
                 if (name_part_len == 0 && split_index != -1) {
-                    continue; 
+                    continue;
                 }
                 split_index = (int)i;
             }
@@ -648,13 +648,13 @@ extern int mptar_write_ustar_path(char* header_name, char* header_prefix, const 
 #ifndef mptar_write_ustar_header
 /**
  * \brief Populates and serializes a standard POSIX USTAR header block from file metadata.
- * \details Clears the header buffer, encodes the file path, link targets, ownership credentials, 
- *          permissions, major/minor device numbers, size, and modification timestamp into their 
- *          respective USTAR field formats. If any field exceeds standard USTAR boundaries (such as large file sizes 
+ * \details Clears the header buffer, encodes the file path, link targets, ownership credentials,
+ *          permissions, major/minor device numbers, size, and modification timestamp into their
+ *          respective USTAR field formats. If any field exceeds standard USTAR boundaries (such as large file sizes
  *          or long paths), it automatically marks the status to indicate that a PAX extended header is required.
  * \note This function can be overridden by defining \c mptar_write_ustar_header.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param header Pointer to the destination 512-byte \ref mptar_header structure buffer to populate.
  * \param meta Pointer to the source \ref mptar_metadata structure containing the archive entry's file metadata.
@@ -669,7 +669,7 @@ static int mptar_write_ustar_header(mptar_header* header, const mptar_metadata* 
     }
 
     mptar_memset(header, 0, MPTAR_USTAR_HEADER_SIZE);
-    
+
     int result_status = MPTAR_OK;
 
     if (meta->typeflag == '1' || meta->typeflag == '2') {
@@ -685,7 +685,7 @@ static int mptar_write_ustar_header(mptar_header* header, const mptar_metadata* 
     if (path_res == MPTAR_NEEDS_PAX) {
         result_status = MPTAR_NEEDS_PAX;
     }
-    
+
     if (meta->uname != MPTAR_NULL) {
         mptar_strncpy(header->uname, meta->uname, sizeof(header->uname));
         header->uname[(sizeof(header->uname) - 1)] = '\0';
@@ -706,7 +706,7 @@ static int mptar_write_ustar_header(mptar_header* header, const mptar_metadata* 
         mptar_write_octal_field(header->devminor, meta->devminor, sizeof(header->devminor));
     }
 #endif
-    
+
     mptar_uint64 size_to_write = meta->size;
     if (size_to_write >= MPTAR_USTAR_MAX_OCTAL_12B) {
         size_to_write = 0;
@@ -732,12 +732,12 @@ extern int mptar_write_ustar_header(mptar_header* header, const mptar_metadata* 
 #ifndef mptar_write_pax_header
 /**
  * \brief Constructs and streams a POSIX PAX extended header block (`typeflag 'x'`) to the output archive.
- * \details Allocates a temporary USTAR header block, populates it with PAX metadata attributes (including 
- *          a standard fallback path such as `PaxHeader/dump` and the exact payload size), writes it to the 
+ * \details Allocates a temporary USTAR header block, populates it with PAX metadata attributes (including
+ *          a standard fallback path such as `PaxHeader/dump` and the exact payload size), writes it to the
  *          underlying stream via the writer's I/O callback, and cleans up the allocated memory buffer.
  * \note This function can be overridden by defining \c mptar_write_pax_header.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param ctx Pointer to initialized writer context containing memory allocators and I/O callbacks.
  * \param size Exact total size in bytes of the following PAX payload data records.
@@ -766,7 +766,7 @@ static int mptar_write_pax_header(mptar_writer* ctx, mptar_uint64 size, const mp
     temp_meta.typeflag = 'x';
 
     mptar_write_ustar_header(header, &temp_meta);
-    
+
     mptar_size_t bytes_written = ctx->write(ctx->write_user_data, header_bytes, MPTAR_USTAR_HEADER_SIZE);
     ctx->memory.free(ctx->memory.alloc_user_data, header_bytes);
 
@@ -781,7 +781,7 @@ extern int mptar_write_pax_header(mptar_writer* ctx, mptar_uint64 size, const mp
 #endif
 
 int mptar_write_header(mptar_writer* ctx, const mptar_metadata* meta){
-    if (ctx == MPTAR_NULL || meta == MPTAR_NULL || meta->path == MPTAR_NULL || 
+    if (ctx == MPTAR_NULL || meta == MPTAR_NULL || meta->path == MPTAR_NULL ||
         ctx->memory.alloc == MPTAR_NULL || ctx->memory.free == MPTAR_NULL || ctx->write == MPTAR_NULL) {
         return MPTAR_ERR_INVALID_ARG;
     }
@@ -793,7 +793,7 @@ int mptar_write_header(mptar_writer* ctx, const mptar_metadata* meta){
         return MPTAR_ERR_UNSUPPORTED_TYPE;
     }
 #endif
-    
+
     mptar_size_t path_len = mptar_strlen(meta->path);
     mptar_size_t link_target_size = (meta->link_target == MPTAR_NULL) ? 0 : mptar_strlen(meta->link_target);
     mptar_size_t uname_len = (meta->uname == MPTAR_NULL) ? 0 : mptar_strlen(meta->uname);
@@ -807,10 +807,10 @@ int mptar_write_header(mptar_writer* ctx, const mptar_metadata* meta){
     bool uname_needs_pax = (uname_len > MPTAR_USTAR_MAX_LEN_UNAME);
     bool gname_needs_pax = (gname_len > MPTAR_USTAR_MAX_LEN_GNAME);
 
-    bool mtime_needs_pax = meta->mtime.has_value && 
+    bool mtime_needs_pax = meta->mtime.has_value &&
         (meta->mtime.value.sec < 0 || meta->mtime.value.nsec > 0
         || (meta->mtime.value.sec > (mptar_int64)MPTAR_USTAR_MAX_OCTAL_12B && ((ctx->flags & MPTAR_CTX_ALLOW_PAX_FOR_OCTAL) != 0)));
-    
+
     #ifndef MPTAR_NO_EXTRA_TIMES
         bool times_need_pax = mtime_needs_pax || meta->atime.has_value || meta->ctime.has_value;
     #else
@@ -823,7 +823,7 @@ int mptar_write_header(mptar_writer* ctx, const mptar_metadata* meta){
         mptar_uint64 pax_header_size = 0;
         char size_str_buf[MPTAR_UINT64_STR_BUF_SIZE] = {0};
         mptar_size_t size_str_len = 0;
-        
+
         mptar_uint32 pax_path_size = 0;
         mptar_uint32 pax_size_size = 0;
         mptar_uint32 pax_link_target_size = 0;
@@ -861,7 +861,7 @@ int mptar_write_header(mptar_writer* ctx, const mptar_metadata* meta){
             pax_size_size = mptar_pax_calculate_record_len((mptar_uint32)size_str_len + MPTAR_PAX_OVERHEAD_SIZE);
             pax_header_size += pax_size_size;
         }
-        
+
         if (large_link_target) {
             pax_link_target_size = mptar_pax_calculate_record_len((mptar_uint32)link_target_size + MPTAR_PAX_OVERHEAD_LINK);
             pax_header_size += pax_link_target_size;
@@ -941,7 +941,7 @@ int mptar_write_header(mptar_writer* ctx, const mptar_metadata* meta){
             res = mptar_pax_stream_record(ctx, pax_mtime_size, "mtime", mtime_str_buf, mtime_str_len);
             if (res != MPTAR_OK) return res;
         }
-        
+
 #ifndef MPTAR_NO_EXTRA_TIMES
         if (meta->atime.has_value) {
             res = mptar_pax_stream_record(ctx, pax_atime_size, "atime", atime_str_buf, atime_str_len);
@@ -999,7 +999,7 @@ int mptar_write_header(mptar_writer* ctx, const mptar_metadata* meta){
 
     ctx->bytes_left = meta->size;
 
-    return MPTAR_OK;    
+    return MPTAR_OK;
 }
 
 mptar_size_t mptar_write_data_chunk(mptar_writer *ctx, const void *buffer, mptar_size_t size, int *out_err)
@@ -1010,17 +1010,17 @@ mptar_size_t mptar_write_data_chunk(mptar_writer *ctx, const void *buffer, mptar
         if (out_err) *out_err = MPTAR_ERR_INVALID_ARG;
         return 0;
     }
-    
+
     mptar_size_t bytes_to_write = size;
     if (bytes_to_write > ctx->bytes_left) {
         bytes_to_write = ctx->bytes_left;
     }
 
     mptar_size_t written = ctx->write(ctx->write_user_data, buffer, bytes_to_write);
-    
+
     if (written == 0 || written > bytes_to_write) {
         if (out_err) *out_err = MPTAR_ERR_IO_WRITE;
-        return 0; 
+        return 0;
     }
 
     ctx->bytes_left -= written;
@@ -1050,7 +1050,7 @@ int mptar_write_finalize(mptar_writer *ctx, const mptar_metadata *meta)
 int mptar_close_archive(mptar_writer *ctx)
 {
     if (!ctx) return MPTAR_ERR_INVALID_ARG;
-    
+
     int err = mptar_stream_write_zeroes(ctx, MPTAR_EOA_MARKER_SIZE);
     if (err != MPTAR_OK) {
         return err;
@@ -1071,7 +1071,7 @@ int mptar_close_archive(mptar_writer *ctx)
 #if (!defined(mptar_atou64) && !defined(MPTAR_CUSTOM_ATOU64)) || defined(DOXYGEN_DOCS)
 /**
  * \brief Parses a string slice into an unsigned 64-bit integer with explicit length and overflow protection.
- * \details Safely converts a bounded ASCII string representation of a number into an unsigned 64-bit integer, 
+ * \details Safely converts a bounded ASCII string representation of a number into an unsigned 64-bit integer,
  *          handling arithmetic overflows and checking for malformed input.
  * \note This function can be overridden by defining \c mptar_atou64.
  * \param str Pointer to the character string buffer to parse.
@@ -1126,7 +1126,7 @@ extern mptar_uint64 mptar_atou64(const char* str, mptar_size_t len, int* err);
 #if (!defined(mptar_atoi64) && !defined(MPTAR_CUSTOM_ATOI64)) || defined(DOXYGEN_DOCS)
 /**
  * \brief Parses a string slice into a signed 64-bit integer with sign detection, length bounds, and overflow protection.
- * \details Safely converts a bounded ASCII string representation (optionally prefixed with '+' or '-') into a signed 64-bit integer, 
+ * \details Safely converts a bounded ASCII string representation (optionally prefixed with '+' or '-') into a signed 64-bit integer,
  *          handling arithmetic overflows and checking for malformed input.
  * \note This function can be overridden by defining \c mptar_atoi64.
  * \param str Pointer to the character string buffer to parse.
@@ -1184,11 +1184,11 @@ extern mptar_int64 mptar_atoi64(const char* str, mptar_size_t len, int* err);
 #ifndef mptar_consume_stream
 /**
  * \brief Consumes and discards a specified number of bytes from the reader's input stream.
- * \details Reads chunks of data into a temporary stack buffer until the requested count 
+ * \details Reads chunks of data into a temporary stack buffer until the requested count
  *          of bytes has been skipped or the underlying stream reaches EOF.
  * \note This function can be overridden by defining \c mptar_consume_stream.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param reader Pointer to the initialized \ref mptar_reader context structure.
  * \param count Total number of bytes to consume and discard.
@@ -1222,11 +1222,11 @@ extern mptar_size_t mptar_consume_stream(mptar_reader* reader, mptar_size_t coun
 #ifndef mptar_align_stream_by_discard
 /**
  * \brief Aligns the reader stream to the next 512-byte block boundary by actively reading and discarding padding bytes.
- * \details Checks current block alignment via the reader offset and reads/discards any trailing block 
+ * \details Checks current block alignment via the reader offset and reads/discards any trailing block
  *          padding bytes required to reach the start of the next tar block boundary.
  * \note This function can be overridden by defining \c mptar_align_stream_by_discard.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param reader Pointer to the initialized \ref mptar_reader context structure.
  * \return \ref MPTAR_OK on success, or \ref MPTAR_ERR_IO_READ if the required padding bytes could not be fully read.
@@ -1238,7 +1238,7 @@ static int mptar_align_stream_by_discard(mptar_reader* reader) {
     if (remainder > 0) {
         mptar_size_t padding_needed = MPTAR_BLOCK_SIZE - remainder;
         mptar_size_t skipped = mptar_consume_stream(reader, padding_needed);
-        
+
         if (skipped < padding_needed) {
             return MPTAR_ERR_IO_READ;
         }
@@ -1252,11 +1252,11 @@ extern int mptar_align_stream_by_discard(mptar_reader* reader);
 #ifndef mptar_align_stream_by_skip
 /**
  * \brief Aligns the reader stream to the next 512-byte block boundary by adjusting the tracking offset.
- * \details Adjusts the reader offset forward to account for block alignment padding without 
+ * \details Adjusts the reader offset forward to account for block alignment padding without
  *          performing physical read/discard operations on the underlying stream.
  * \note This function can be overridden by defining \c mptar_align_stream_by_skip.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param reader Pointer to the initialized \ref mptar_reader context structure.
  * \return \ref MPTAR_OK on success.
@@ -1278,18 +1278,18 @@ extern int mptar_align_stream_by_skip(mptar_reader* reader);
 #ifndef mptar_parse_octal_field
 /**
  * \brief Parses a numeric field from a tar header block, supporting standard octal text or binary formats.
- * \details Handles both traditional POSIX octal ASCII representation (with space/zero padding) and standard 
+ * \details Handles both traditional POSIX octal ASCII representation (with space/zero padding) and standard
  *          binary-encoded extensions (indicated by the high-order bit set) into an unsigned 64-bit integer.
  * \note This function can be overridden by defining \c mptar_parse_octal_field.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param str Pointer to the character array buffer containing the field.
  * \param str_size Number of bytes/characters in the field.
  * \param err Optional pointer to an integer variable to receive error or success status codes (e.g., \ref MPTAR_OK, \ref MPTAR_ERR_INVALID_ARG, \ref MPTAR_ERR_MALFORMED, or \ref MPTAR_ERR_OVERFLOW).
  * \return The parsed 64-bit unsigned integer value, or an error boundary limit on failure.
  */
-static mptar_uint64 mptar_parse_octal_field(const char* str, mptar_size_t str_size, int* err) {    
+static mptar_uint64 mptar_parse_octal_field(const char* str, mptar_size_t str_size, int* err) {
     if (str == MPTAR_NULL || str_size == 0) {
         if(err) *err = MPTAR_ERR_INVALID_ARG;
         return 0;
@@ -1308,7 +1308,7 @@ static mptar_uint64 mptar_parse_octal_field(const char* str, mptar_size_t str_si
                 if (err) *err = MPTAR_ERR_OVERFLOW;
                 return MPTAR_UINT64_MAX;
             }
-            
+
             result = (result << 8) | bytes[i];
         }
 
@@ -1332,12 +1332,12 @@ static mptar_uint64 mptar_parse_octal_field(const char* str, mptar_size_t str_si
 
         if (c < '0' || c > '7') {
             if(err) *err = MPTAR_ERR_MALFORMED;
-            return result; 
+            return result;
         }
 
         if (result > (MPTAR_UINT64_MAX >> 3)) {
             if(err) *err = MPTAR_ERR_OVERFLOW;
-            return MPTAR_UINT64_MAX; 
+            return MPTAR_UINT64_MAX;
         }
 
         result = (result << 3) + (c - '0');
@@ -1348,7 +1348,7 @@ static mptar_uint64 mptar_parse_octal_field(const char* str, mptar_size_t str_si
         unsigned char c = bytes[i];
         if (c != '\0' && c != ' ') {
             if(err) *err = MPTAR_ERR_MALFORMED;
-            return result; 
+            return result;
         }
         i++;
     }
@@ -1363,12 +1363,12 @@ extern mptar_uint64 mptar_parse_octal_field(const char* str, mptar_size_t str_si
 #ifndef mptar_verify_header_checksum
 /**
  * \brief Verifies the checksum of a parsed POSIX tar archive header block.
- * \details Computes both unsigned and signed byte sums across the 512-byte header block (treating 
- *          the checksum field itself as spaces) and compares it against the stored octal checksum value. 
+ * \details Computes both unsigned and signed byte sums across the 512-byte header block (treating
+ *          the checksum field itself as spaces) and compares it against the stored octal checksum value.
  *          Also detects the standard end-of-archive (EOA) zero-block marker.
  * \note This function can be overridden by defining \c mptar_verify_header_checksum.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param header Pointer to the target \ref mptar_header structure to verify.
  * \return \ref MPTAR_OK on valid checksum, \ref MPTAR_EOF if an end-of-archive marker block is detected, or an error code (e.g., \ref MPTAR_ERR_INVALID_ARG or \ref MPTAR_ERR_CHECKSUM).
@@ -1396,7 +1396,7 @@ static int mptar_verify_header_checksum(const mptar_header* header) {
     }
 
     /* Hardcoded constant value for the 8 space characters (8 * 32) */
-    unsigned_sum += MPTAR_SPACE_CHECKSUM_VAL; 
+    unsigned_sum += MPTAR_SPACE_CHECKSUM_VAL;
     signed_sum += MPTAR_SPACE_CHECKSUM_VAL;
 
     for (i = MPTAR_CHECKSUM_END_OFFSET; i < MPTAR_USTAR_HEADER_SIZE; i++) {
@@ -1417,12 +1417,12 @@ extern int mptar_verify_header_checksum(const mptar_header* header);
 #ifndef mptar_parse_pax_time
 /**
  * \brief Parses a PAX extended timestamp string containing seconds and optional fractional nanoseconds.
- * \details Splits a PAX time string around the decimal point, parses the seconds portion into 
- *          signed 64-bit integers using \ref mptar_atoi64, and processes up to standard sub-second decimal precision 
+ * \details Splits a PAX time string around the decimal point, parses the seconds portion into
+ *          signed 64-bit integers using \ref mptar_atoi64, and processes up to standard sub-second decimal precision
  *          digits into nanoseconds.
  * \note This function can be overridden by defining \c mptar_parse_pax_time.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param val_str Pointer to the character buffer containing the PAX time string.
  * \param val_len Length of the string in bytes.
@@ -1486,11 +1486,11 @@ extern int mptar_parse_pax_time(const char* val_str, mptar_size_t val_len, mptar
 #ifndef mptar_reconstruct_ustar_path
 /**
  * \brief Reconstructs a full file path from a USTAR header's prefix and name fields.
- * \details Allocates memory using the reader's allocator to combine the optional directory prefix 
+ * \details Allocates memory using the reader's allocator to combine the optional directory prefix
  *          and file name fields separated by a forward slash into a single null-terminated string path.
  * \note This function can be overridden by defining \c mptar_reconstruct_ustar_path.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param reader Pointer to the initialized \ref mptar_reader context structure.
  * \param header Pointer to the source \ref mptar_header structure.
@@ -1500,7 +1500,7 @@ extern int mptar_parse_pax_time(const char* val_str, mptar_size_t val_len, mptar
 static int mptar_reconstruct_ustar_path(mptar_reader* reader, const mptar_header* header, mptar_metadata* out_meta) {
     if(reader == MPTAR_NULL || header == MPTAR_NULL || out_meta == MPTAR_NULL) return MPTAR_ERR_INVALID_ARG;
     out_meta->path = MPTAR_NULL;
-    
+
     mptar_size_t name_len = mptar_strnlen(header->name, sizeof(header->name));
     mptar_size_t prefix_len = mptar_strnlen(header->prefix, sizeof(header->prefix));
 
@@ -1524,7 +1524,7 @@ static int mptar_reconstruct_ustar_path(mptar_reader* reader, const mptar_header
     }else{
         return MPTAR_ERR_MALFORMED;
     }
-    
+
     return MPTAR_OK;
 }
 #else
@@ -1534,11 +1534,11 @@ extern int mptar_reconstruct_ustar_path(mptar_reader* reader, const mptar_header
 #ifndef mptar_alloc_pax_string
 /**
  * \brief Allocates and copies a null-terminated string buffer for PAX record values.
- * \details Uses the provided memory configuration allocator to allocate space for the source string 
+ * \details Uses the provided memory configuration allocator to allocate space for the source string
  *          plus a null terminator, copies the content, and ensures safety against overflow.
  * \note This function can be overridden by defining \c mptar_alloc_pax_string.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param mem Pointer to the \ref mptar_memory_cfg configuration structure containing allocators.
  * \param src Pointer to the source string bytes.
@@ -1565,11 +1565,11 @@ extern const char* mptar_alloc_pax_string(mptar_memory_cfg* mem, const char* src
 #ifndef mptar_apply_pax_string
 /**
  * \brief Applies a parsed PAX string attribute to a destination string pointer based on precedence rules.
- * \details Handles either 'last-wins' overwrites (freeing any prior allocated string) or 'first-wins' behavior 
+ * \details Handles either 'last-wins' overwrites (freeing any prior allocated string) or 'first-wins' behavior
  *          according to active macro compilation definitions, updating respective PAX flags.
  * \note This function can be overridden by defining \c mptar_apply_pax_string.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param mem Pointer to the \ref mptar_memory_cfg configuration structure.
  * \param val Pointer to the source value string buffer.
@@ -1593,7 +1593,7 @@ static void mptar_apply_pax_string(mptar_memory_cfg* mem, const char* val, mptar
         *out_str = allocated;
         *pax_flags |= flag;
     } else {
-        *pax_flags &= ~flag; 
+        *pax_flags &= ~flag;
     }
 }
 #else
@@ -1603,11 +1603,11 @@ extern void mptar_apply_pax_string(mptar_memory_cfg* mem, const char* val, mptar
 #ifndef mptar_apply_pax_u64
 /**
  * \brief Parses and applies a 64-bit unsigned integer PAX attribute value.
- * \details Converts a string into an unsigned 64-bit integer using \ref mptar_atou64 and updates the target variable 
+ * \details Converts a string into an unsigned 64-bit integer using \ref mptar_atou64 and updates the target variable
  *          and tracking flags according to precedence policy.
  * \note This function can be overridden by defining \c mptar_apply_pax_u64.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param val Pointer to the source value string buffer.
  * \param val_len Length of the value string in bytes.
@@ -1634,11 +1634,11 @@ extern void mptar_apply_pax_u64(const char* val, mptar_size_t val_len, mptar_uin
 #ifndef mptar_apply_pax_time
 /**
  * \brief Parses and applies a PAX timestamp attribute value.
- * \details Parses timestamp strings via \ref mptar_parse_pax_time and updates the destination optional time structure 
+ * \details Parses timestamp strings via \ref mptar_parse_pax_time and updates the destination optional time structure
  *          and tracking flags based on precedence policy.
  * \note This function can be overridden by defining \c mptar_apply_pax_time.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param val Pointer to the source value string buffer.
  * \param val_len Length of the value string in bytes.
@@ -1663,11 +1663,11 @@ extern void mptar_apply_pax_time(const char* val, mptar_size_t val_len, mptar_op
 #ifndef mptar_apply_pax_kv
 /**
  * \brief Parses and applies a PAX extended header key-value pair to an entry's metadata structure.
- * \details Dispatches recognized PAX attribute keys (such as path, linkpath, size, uid, gid, mtime, 
+ * \details Dispatches recognized PAX attribute keys (such as path, linkpath, size, uid, gid, mtime,
  *          and optional extra timestamps) to their respective handlers, updating metadata fields and tracking flags.
  * \note This function can be overridden by defining \c mptar_apply_pax_kv.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param reader Pointer to the initialized \ref mptar_reader context structure.
  * \param key Pointer to the PAX record key string.
@@ -1677,15 +1677,15 @@ extern void mptar_apply_pax_time(const char* val, mptar_size_t val_len, mptar_op
  * \param meta Pointer to the destination \ref mptar_metadata structure to update.
  * \param pax_flags Pointer to the bitfield tracking applied PAX flags.
  */
-static void mptar_apply_pax_kv(mptar_reader* reader, const char* key, mptar_size_t key_len, 
+static void mptar_apply_pax_kv(mptar_reader* reader, const char* key, mptar_size_t key_len,
     const char* val, mptar_size_t val_len, mptar_metadata* meta, mptar_uint32* pax_flags) {
     if (!reader || !key || !val || !meta || !pax_flags) {
         return;
     }
-    
+
     if (key_len == 4 && mptar_memcmp(key, "path", 4) == 0) {
         mptar_apply_pax_string(&reader->memory, val, val_len, &meta->path, pax_flags, MPTAR_PAX_HAS_PATH);
-    } 
+    }
     else if (key_len == 8 && mptar_memcmp(key, "linkpath", 8) == 0) {
         mptar_apply_pax_string(&reader->memory, val, val_len, &meta->link_target, pax_flags, MPTAR_PAX_HAS_LINK);
     }
@@ -1697,10 +1697,10 @@ static void mptar_apply_pax_kv(mptar_reader* reader, const char* key, mptar_size
     }
     else if (key_len == 4 && mptar_memcmp(key, "size", 4) == 0) {
         mptar_apply_pax_u64(val, val_len, &meta->size, pax_flags, MPTAR_PAX_HAS_SIZE);
-    } 
+    }
     else if (key_len == 3 && mptar_memcmp(key, "uid", 3) == 0) {
         mptar_apply_pax_u64(val, val_len, &meta->uid, pax_flags, MPTAR_PAX_HAS_UID);
-    } 
+    }
     else if (key_len == 3 && mptar_memcmp(key, "gid", 3) == 0) {
         mptar_apply_pax_u64(val, val_len, &meta->gid, pax_flags, MPTAR_PAX_HAS_GID);
     }
@@ -1710,26 +1710,26 @@ static void mptar_apply_pax_kv(mptar_reader* reader, const char* key, mptar_size
 #ifndef MPTAR_NO_EXTRA_TIMES
     else if (key_len == 5 && mptar_memcmp(key, "atime", 5) == 0) {
         mptar_apply_pax_time(val, val_len, &meta->atime, pax_flags, MPTAR_PAX_HAS_ATIME);
-    } 
+    }
     else if (key_len == 5 && mptar_memcmp(key, "ctime", 5) == 0) {
         mptar_apply_pax_time(val, val_len, &meta->ctime, pax_flags, MPTAR_PAX_HAS_CTIME);
     }
 #endif
 }
 #else
-extern void mptar_apply_pax_kv(mptar_reader* reader, const char* key, mptar_size_t key_len, 
+extern void mptar_apply_pax_kv(mptar_reader* reader, const char* key, mptar_size_t key_len,
     const char* val, mptar_size_t val_len, mptar_metadata* meta, mptar_uint32* pax_flags);
 #endif
 
 #ifndef mptar_parse_pax_block
 /**
  * \brief Parses a PAX extended header data block containing sequential key-value records.
- * \details Allocates memory to read the full PAX block payload from the input stream, 
- *          consumes any trailing block alignment padding, parses individual space-separated 
+ * \details Allocates memory to read the full PAX block payload from the input stream,
+ *          consumes any trailing block alignment padding, parses individual space-separated
  *          length records (`len key=val\n`), and applies them via PAX attribute handlers.
  * \note This function can be overridden by defining \c mptar_parse_pax_block.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param reader Pointer to the initialized \ref mptar_reader context structure.
  * \param total_pax_size Total byte length of the PAX extended header block payload.
@@ -1780,7 +1780,7 @@ static int mptar_parse_pax_block(mptar_reader* reader, mptar_uint64 total_pax_si
             res = MPTAR_ERR_MALFORMED;
             goto error_cleanup;
         }
-        
+
         mptar_uint64 record_len = mptar_atou64(&buffer[len_start], i - len_start, &res);
         if (res != MPTAR_OK) {
             goto error_cleanup;
@@ -1800,7 +1800,7 @@ static int mptar_parse_pax_block(mptar_reader* reader, mptar_uint64 total_pax_si
             res = MPTAR_ERR_MALFORMED;
             goto error_cleanup;
         }
-        
+
         mptar_size_t key_len = i - key_start;
         i++; /* Advances past '=' */
 
@@ -1817,7 +1817,7 @@ static int mptar_parse_pax_block(mptar_reader* reader, mptar_uint64 total_pax_si
 
         mptar_size_t val_len = target_next_record - val_start - 1;
         mptar_apply_pax_kv(reader, &buffer[key_start], key_len, &buffer[val_start], val_len, meta, pax_flags);
-        
+
         i = target_next_record;
     }
 
@@ -1836,11 +1836,11 @@ extern int mptar_parse_pax_block(mptar_reader* reader, mptar_uint64 total_pax_si
 #ifndef mptar_parse_ustar_header
 /**
  * \brief Parses standard base USTAR archive header fields into an entry metadata structure.
- * \details Extracts and validates standard file attributes (such as size, typeflag, mode, user/group IDs, 
+ * \details Extracts and validates standard file attributes (such as size, typeflag, mode, user/group IDs,
  *          modification time, and optional special device numbers) from a raw parsed header block.
  * \note This function can be overridden by defining \c mptar_parse_ustar_header.
- * \warning Overriding this function carries no stability guarantees; 
- *          it may be modified or removed entirely in future versions 
+ * \warning Overriding this function carries no stability guarantees;
+ *          it may be modified or removed entirely in future versions
  *          without notice or deprecation.
  * \param header Pointer to the source \ref mptar_header structure.
  * \param out_meta Pointer to the destination \ref mptar_metadata structure to populate.
@@ -1873,7 +1873,7 @@ static int mptar_parse_ustar_header(const mptar_header* header, mptar_metadata* 
     if (error != MPTAR_OK) {
         out_meta->gid = 0;
     }
-    
+
     error = MPTAR_OK;
     out_meta->mtime.value.sec = (mptar_int64)mptar_parse_octal_field(header->mtime, sizeof(header->mtime), &error);
     out_meta->mtime.value.nsec = 0;
@@ -1900,7 +1900,7 @@ static int mptar_parse_ustar_header(const mptar_header* header, mptar_metadata* 
         out_meta->devminor = 0;
     }
 #endif
-    
+
     return MPTAR_OK;
 }
 #else
@@ -1919,7 +1919,7 @@ int mptar_read_header(mptar_reader *reader, mptar_metadata *out_meta) {
     mptar_uint32 pax_flags = 0;
     char header_bytes[MPTAR_USTAR_HEADER_SIZE];
     int res = MPTAR_OK;
-    
+
     while (1) {
         if (reader->read(reader->read_user_data, header_bytes, MPTAR_USTAR_HEADER_SIZE) != MPTAR_USTAR_HEADER_SIZE) {
             res = MPTAR_ERR_IO_READ;
@@ -1952,7 +1952,7 @@ int mptar_read_header(mptar_reader *reader, mptar_metadata *out_meta) {
         if (header->typeflag != '\0' && (header->typeflag < '0' || header->typeflag > '7')) {
             res = MPTAR_OK;
             mptar_uint64 ext_size = mptar_parse_octal_field(header->size, sizeof(header->size), &res);
-            
+
             if (res != MPTAR_OK) {
                 /* We assume the extension we are trying to skip has no payload (size = 0)
                    We can skip it because we already loaded the 512B of the extension
@@ -1962,9 +1962,9 @@ int mptar_read_header(mptar_reader *reader, mptar_metadata *out_meta) {
             }
 
             mptar_size_t remainder = (mptar_size_t)(ext_size % MPTAR_BLOCK_SIZE);
-            mptar_size_t total_skip = (mptar_size_t)ext_size + ((remainder > 0) ? (MPTAR_BLOCK_SIZE - remainder) : 0);                        
+            mptar_size_t total_skip = (mptar_size_t)ext_size + ((remainder > 0) ? (MPTAR_BLOCK_SIZE - remainder) : 0);
             if (total_skip > 0) {
-                mptar_size_t skipped = mptar_consume_stream(reader, total_skip);        
+                mptar_size_t skipped = mptar_consume_stream(reader, total_skip);
                 if (skipped != total_skip) {
                     res = MPTAR_ERR_IO_READ;
                     goto error_cleanup;
@@ -1983,8 +1983,8 @@ int mptar_read_header(mptar_reader *reader, mptar_metadata *out_meta) {
         if (pax_flags & MPTAR_PAX_HAS_SIZE)  { out_meta->size = pax_staged.size; }
         if (pax_flags & MPTAR_PAX_HAS_UID)   { out_meta->uid  = pax_staged.uid;  }
         if (pax_flags & MPTAR_PAX_HAS_GID)   { out_meta->gid  = pax_staged.gid;  }
-        if (pax_flags & MPTAR_PAX_HAS_MTIME) { 
-            out_meta->mtime = pax_staged.mtime; 
+        if (pax_flags & MPTAR_PAX_HAS_MTIME) {
+            out_meta->mtime = pax_staged.mtime;
         }
 
 #ifndef MPTAR_NO_EXTRA_TIMES
@@ -2016,7 +2016,7 @@ int mptar_read_header(mptar_reader *reader, mptar_metadata *out_meta) {
                 out_meta->link_target = allocated_link;
             }else{
                 out_meta->uname = MPTAR_NULL;
-            }            
+            }
         }
 
         if (pax_flags & MPTAR_PAX_HAS_UNAME) {
@@ -2110,11 +2110,11 @@ int mptar_discard_data(mptar_reader* reader) {
     }
 
     if (reader->bytes_left > 0) {
-        mptar_size_t skipped = mptar_consume_stream(reader, reader->bytes_left);        
+        mptar_size_t skipped = mptar_consume_stream(reader, reader->bytes_left);
         reader->bytes_left -= skipped;
-        
+
         if (skipped < reader->bytes_left + skipped) {
-            return MPTAR_ERR_IO_READ; 
+            return MPTAR_ERR_IO_READ;
         }
     }
 
@@ -2134,7 +2134,7 @@ int mptar_skip_data(mptar_reader* reader) {
     if (reader->bytes_left > 0) {
         mptar_uint64 bytes_to_skip = reader->bytes_left;
         reader->offset += bytes_to_skip;
-        reader->bytes_left = 0;   
+        reader->bytes_left = 0;
     }
 
     mptar_align_stream_by_skip(reader);
@@ -2162,7 +2162,7 @@ void mptar_reader_free_metadata(mptar_reader *reader, mptar_metadata *meta)
         reader->memory.free(reader->memory.alloc_user_data, (void*)meta->gname);
         meta->gname = MPTAR_NULL;
     }
-    
+
     meta->internal_alloc = false;
 }
 

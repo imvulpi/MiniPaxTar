@@ -2,25 +2,25 @@
  * \file minipaxtar.h
  * \brief Minimal PAX and USTAR TAR archive library.
  * \author Vulpi <78976654+imvulpi@users.noreply.github.com>
- * 
+ *
  * \copyright Copyright (c) 2026 Vulpi
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the “Software”), to deal 
- * in the Software without restriction, including without limitation the rights 
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell 
- * copies of the Software, and to permit persons to whom the Software is 
+ * of this software and associated documentation files (the “Software”), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in all
  * copies or substantial portions of the Software.
- * 
- * THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+ *
+ * THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
 
@@ -34,7 +34,7 @@
 #ifdef MPTAR_NO_STD
     typedef unsigned char mptar_uint8;
     typedef signed char mptar_int8;
-    
+
     #if defined(__INT_MAX__) && (__INT_MAX__ == 32767)
         typedef unsigned int mptar_uint16;
         typedef signed int mptar_int16;
@@ -56,7 +56,7 @@
 
     #if defined(__SIZEOF_POINTER__) && (__SIZEOF_POINTER__ == 8) || defined(_WIN64)
         typedef unsigned long long mptar_size_t;
-    #elif defined(__SIZEOF_POINTER__) && (__SIZEOF_POINTER__ == 2) 
+    #elif defined(__SIZEOF_POINTER__) && (__SIZEOF_POINTER__ == 2)
         typedef unsigned short mptar_size_t;
     #else
         typedef unsigned long mptar_size_t;
@@ -102,7 +102,7 @@
     typedef uint16_t mptar_uint16; /**< Unsigned 16-bit integer. */
     typedef uint8_t  mptar_uint8;  /**< Unsigned 8-bit integer. */
     typedef size_t   mptar_size_t; /**< Unsigned size type. */
-    
+
     #define MPTAR_INT64_MIN  INT64_MIN  /**< Minimum value for \ref mptar_int64. */
     #define MPTAR_INT64_MAX  INT64_MAX  /**< Maximum value for \ref mptar_int64. */
     #define MPTAR_UINT64_MAX UINT64_MAX /**< Maximum value for \ref mptar_uint64. */
@@ -132,7 +132,7 @@ extern "C" {
 
 #if defined(MPTAR_CUSTOM_MEMSET) || defined(mptar_memset)
     extern void mptar_memset(void* data, char value, mptar_size_t amount);
-#endif 
+#endif
 
 #if defined(MPTAR_CUSTOM_MEMCMP) || defined(mptar_memcmp)
     extern int mptar_memcmp(const void* s1, const void* s2, mptar_size_t size);
@@ -155,7 +155,7 @@ extern "C" {
          * \note This function can be overridden by defining \ref mptar_strnlen.
          * \param str Pointer to the string.
          * \param max_limit Maximum number of bytes to inspect.
-         * \return The number of characters preceding the terminating null byte or \p max_limit, 
+         * \return The number of characters preceding the terminating null byte or \p max_limit,
          *         whichever comes first, or 0 if \p str is \ref MPTAR_NULL.
          */
         mptar_size_t mptar_strnlen(const char* str, mptar_size_t max_limit);
@@ -213,7 +213,7 @@ extern "C" {
 
     #if !defined(mptar_strlen) && !defined(MPTAR_CUSTOM_STRLEN)
     /**
-     * \brief String length utility 
+     * \brief String length utility
      * \details Maps to standard library function: size_t strlen(const char* str).
      */
     #define mptar_strlen strlen
@@ -221,7 +221,7 @@ extern "C" {
 
     #if !defined(mptar_strnlen) && !defined(MPTAR_CUSTOM_STRNLEN)
     /**
-     * \brief Bounded string length utility 
+     * \brief Bounded string length utility
      * \details Maps to standard library function: size_t strnlen(const char* str, size_t maxlen).
      */
     #define mptar_strnlen strnlen
@@ -229,7 +229,7 @@ extern "C" {
 
     #if !defined(mptar_strncpy) && !defined(MPTAR_CUSTOM_STRNCPY)
     /**
-     * \brief Bounded string copy utility 
+     * \brief Bounded string copy utility
      * \details Maps to standard library function: char* strncpy(char* restrict dest, const char* restrict src, size_t count).
      */
     #define mptar_strncpy strncpy
@@ -237,7 +237,7 @@ extern "C" {
 
     #if !defined(mptar_memcpy) && !defined(MPTAR_CUSTOM_MEMCPY)
     /**
-     * \brief Memory copy utility 
+     * \brief Memory copy utility
      * \details Maps to standard library function: void* memcpy(void* restrict dest, const void* restrict src, size_t size).
      */
     #define mptar_memcpy memcpy
@@ -245,7 +245,7 @@ extern "C" {
 
     #if !defined(mptar_memset) && !defined(MPTAR_CUSTOM_MEMSET)
     /**
-     * \brief Memory set utility 
+     * \brief Memory set utility
      * \details Maps to standard library function: void* memset(void* dest, int val, size_t size).
      */
     #define mptar_memset memset
@@ -253,7 +253,7 @@ extern "C" {
 
     #if !defined(mptar_memcmp) && !defined(MPTAR_CUSTOM_MEMCMP)
     /**
-     * \brief Memory comparison utility 
+     * \brief Memory comparison utility
      * \details Maps to standard library function: int memcmp(const void* buf1, const void* buf2, size_t size).
      */
     #define mptar_memcmp memcmp
@@ -264,39 +264,39 @@ extern "C" {
 
 /**
  * \brief Documentation for compile-time configuration macros.
- * \details The \ref DOXYGEN_DOCS macro is used exclusively by documentation generators 
- *          like Doxygen. Because minipaxtar enables reading and writing by default, 
- *          these option macros (such as \ref MPTAR_NO_READ) are not normally defined in the 
- *          source code. Wrapping them in "#ifdef DOXYGEN_DOCS" allows Doxygen to index 
+ * \details The \ref DOXYGEN_DOCS macro is used exclusively by documentation generators
+ *          like Doxygen. Because minipaxtar enables reading and writing by default,
+ *          these option macros (such as \ref MPTAR_NO_READ) are not normally defined in the
+ *          source code. Wrapping them in "#ifdef DOXYGEN_DOCS" allows Doxygen to index
  *          and document them without altering actual build configurations.
  */
-#ifdef DOXYGEN_DOCS 
+#ifdef DOXYGEN_DOCS
 /**
  * \defgroup mptar_stable_config Stable Compile-Time Options
  * \brief Stable configuration macros and custom conversion/string hooks.
- * \details These options, features, and custom conversion hooks are guaranteed stable 
+ * \details These options, features, and custom conversion hooks are guaranteed stable
  *          and will follow standard deprecation cycles if ever slated for modification or removal.
- * 
+ *
  * \par Default Implementations
  *      When a stable function override is not explicitly defined, minipaxtar may
  *      map it to the corresponding standard C library function when the library is
  *      available and supported. For example, \ref mptar_strlen maps to \c strlen
  *      when neither \ref mptar_strlen nor the legacy \ref MPTAR_CUSTOM_STRLEN is defined.
- *      When \ref MPTAR_NO_STD is defined the functions are mapped to the built-in nostd 
+ *      When \ref MPTAR_NO_STD is defined the functions are mapped to the built-in nostd
  *      replacements, by default it is defined unless \ref MPTAR_USE_STD is defined.
- * 
- * \note Custom function hooks can now be provided directly by defining the exact 
- *       function name macro (e.g., #define mptar_strlen my_strlen). The legacy 
+ *
+ * \note Custom function hooks can now be provided directly by defining the exact
+ *       function name macro (e.g., #define mptar_strlen my_strlen). The legacy
  *       \c MPTAR_CUSTOM_* macros are deprecated but remain supported for backward compatibility.
  * \{
  */
 
 
 
-/** \brief Enables standard library dependencies, maps no-stdlib built-in functions to stdlib equivalents. 
+/** \brief Enables standard library dependencies, maps no-stdlib built-in functions to stdlib equivalents.
  *         It's recommended whenether using stdlib, could reduce size and improve performance. */
 #define MPTAR_USE_STD
-/** \brief Disable standard library dependencies (-DMPTAR_NO_STD) for freestanding/bare-metal environments. 
+/** \brief Disable standard library dependencies (-DMPTAR_NO_STD) for freestanding/bare-metal environments.
  *        It's turned on by default, unless \ref MPTAR_USE_STD is defined. */
 #define MPTAR_NO_STD
 #define MPTAR_NO_READ               /**< Disable read support (-DMPTAR_NO_READ) to strip archive reading functionality and reduce binary size. */
@@ -335,12 +335,12 @@ extern "C" {
 
 /**
  * \defgroup mptar_experimental_config Experimental & Internal Overrides
- * \warning **Volatile API / No Stability Guarantees:** These internal macros and low-level hooks 
- *          are subject to change or complete removal without notice in future versions. 
+ * \warning **Volatile API / No Stability Guarantees:** These internal macros and low-level hooks
+ *          are subject to change or complete removal without notice in future versions.
  *          Use them at your own risk.
  * \brief Unstable low-level hooks and internal customization switches.
- * \details Internal function overrides use direct function name defines (e.g. mptar_internal_foo) from 
- *          \ref minipaxtar.c Unless explicitly listed under \ref mptar_stable_config, these custom functions 
+ * \details Internal function overrides use direct function name defines (e.g. mptar_internal_foo) from
+ *          \ref minipaxtar.c Unless explicitly listed under \ref mptar_stable_config, these custom functions
  *          are considered internal and carry no stability guarantees.
  * \{
  */
@@ -372,7 +372,7 @@ extern "C" {
 #define MPTAR_ERR_CHECKSUM             -5   /**< Header checksum verification failed; record is corrupted or misaligned. */
 /**
  * \brief Encountered a special file type flag (FIFO, Block, Char device).
- * \note Returning this error code usually indicates that special file support 
+ * \note Returning this error code usually indicates that special file support
  *       was disabled at compile time via \ref MPTAR_SUPPORT_SPECIAL.
  */
 #define MPTAR_ERR_UNSUPPORTED_TYPE     -6
@@ -449,7 +449,7 @@ extern "C" {
 #ifndef MPTAR_MAX_PAX_SIZE
 /**
  * \brief Maximum permitted byte size for a single PAX extended header payload.
- * \details Protects against Denial of Service (DoS) attacks or dynamic allocation panics 
+ * \details Protects against Denial of Service (DoS) attacks or dynamic allocation panics
  *          caused by corrupted or untrusted TAR archives with unnaturally large PAX size headers.
  *          Defaults to 8 MiB (8,388,608 bytes). Can be overridden at compile-time.
  */
@@ -478,8 +478,8 @@ extern "C" {
 /**
  * \defgroup mptar_pax_flags PAX Record Tracking Flags
  * \brief Bit flags tracking successfully parsed fields from a PAX extended header.
- * \note These flags indicate that a PAX keyword was both present in the block 
- *       and successfully parsed into \ref mptar_metadata. If keyword parsing fails, 
+ * \note These flags indicate that a PAX keyword was both present in the block
+ *       and successfully parsed into \ref mptar_metadata. If keyword parsing fails,
  *       the respective bit is explicitly left unset.
  * @{
  */
@@ -505,16 +505,16 @@ extern "C" {
 /**
  * \brief Context flag to prefer PAX extended headers over base-256 binary encoding for large octal fields.
  * \note When an archive field value exceeds standard USTAR octal capacity, mptar
- *       normally encodes it using a base-256 binary representation (setting the high-order bit via 
- *       \ref MPTAR_OCTAL_BINARY_FLAG). 
+ *       normally encodes it using a base-256 binary representation (setting the high-order bit via
+ *       \ref MPTAR_OCTAL_BINARY_FLAG).
  *       \n\n
- *       If this flag is set, PAX extended headers are emitted alongside binary encoding whenever 
- *       binary encoding is available. Setting this flag does *not* prevent binary encoding from being used; 
+ *       If this flag is set, PAX extended headers are emitted alongside binary encoding whenever
+ *       binary encoding is available. Setting this flag does *not* prevent binary encoding from being used;
  *       rather, it allows PAX entries to be included in addition to it.
  *       \n\n
- *       If binary encoding is not possible because the value is too large to fit in a 
- *       64-bit integer (exceeds \ref MPTAR_INT64_MAX), a PAX entry is included automatically 
- *       regardless of whether this flag is set. By default, this flag is unset, meaning PAX records 
+ *       If binary encoding is not possible because the value is too large to fit in a
+ *       64-bit integer (exceeds \ref MPTAR_INT64_MAX), a PAX entry is included automatically
+ *       regardless of whether this flag is set. By default, this flag is unset, meaning PAX records
  *       are omitted when binary encoding can be used.
  */
 #define MPTAR_CTX_ALLOW_PAX_FOR_OCTAL     (1U << 0)
@@ -566,7 +566,7 @@ typedef enum{
     MPTAR_PIPE        = MPTAR_TYPE_PIPE,
     MPTAR_CONTINOUS_FILE  = MPTAR_TYPE_CONTINOUS_FILE,
     MPTAR_PAX_EX_HEADER   = MPTAR_PAX_EXTENDED_HEADER,
-    MPTAR_PAX_GLOBAL_EX_HEADER = MPTAR_PAX_GLOBAL_EXTENDED_HEADER 
+    MPTAR_PAX_GLOBAL_EX_HEADER = MPTAR_PAX_GLOBAL_EXTENDED_HEADER
 } mptar_typeflags;
 
 /** @} */
@@ -579,8 +579,8 @@ typedef enum{
 
 /**
  * \brief Raw 512-byte POSIX USTAR header layout matching the exact on-disk binary format.
- * \note All octal ASCII fields (such as size, mtime, uid, gid, etc.) can optionally use base-256 binary 
- *       encoding by setting the high-order bit (\ref MPTAR_OCTAL_BINARY_FLAG) in the first byte, 
+ * \note All octal ASCII fields (such as size, mtime, uid, gid, etc.) can optionally use base-256 binary
+ *       encoding by setting the high-order bit (\ref MPTAR_OCTAL_BINARY_FLAG) in the first byte,
  *       with the explicit exception of the checksum field, which must always remain in octal ASCII.
  */
 typedef struct {
@@ -590,21 +590,21 @@ typedef struct {
     char gid[8];        /**< Owner group ID in octal ASCII or base-256 binary. */
     char size[12];      /**< File payload size in octal ASCII or base-256 binary. */
     char mtime[12];     /**< Modification time (Unix epoch seconds) in octal ASCII or base-256 binary. */
-    
+
     /**
      * \brief Header checksum in octal ASCII.
-     * \note Calculated by treating these 8 bytes as ASCII spaces, summing all 512 bytes 
-     *       of the header as unsigned bytes, and storing the result as an octal string 
+     * \note Calculated by treating these 8 bytes as ASCII spaces, summing all 512 bytes
+     *       of the header as unsigned bytes, and storing the result as an octal string
      *       followed by a null and a space. Binary encoding is strictly forbidden here.
      */
-    char checksum[8];   
+    char checksum[8];
 
     /**
      * \brief File entry type flag.
-     * \note Standard values include: 
+     * \note Standard values include:
      *   - \c '0' or \c '\0': Regular file - \ref MPTAR_FILE and \ref MPTAR_FILE_LEGACY
      *   - \c '1': Hard link - \ref MPTAR_HARD_LINK
-     *   - \c '2': Symbolic link - \ref MPTAR_SYMLINK 
+     *   - \c '2': Symbolic link - \ref MPTAR_SYMLINK
      *   - \c '3': Character special file - \ref MPTAR_CHAR_FILE
      *   - \c '4': Block special file - \ref MPTAR_BLOCK_FILE
      *   - \c '5': Directory - \ref MPTAR_DIRECTORY
@@ -612,7 +612,7 @@ typedef struct {
      *   - \c '7': Contiguous file - \ref MPTAR_CONTINOUS_FILE
      *   - \c 'x': PAX extended header - \ref MPTAR_PAX_EX_HEADER
      *   - \c 'g': PAX global extended header - \ref MPTAR_PAX_GLOBAL_EX_HEADER
-     * 
+     *
      * See \ref mptar_typeflags for defines of those.
      */
     char typeflag;
@@ -629,30 +629,30 @@ typedef struct {
 
 /**
  * \brief High-resolution timestamp holding Unix epoch seconds and sub-second nanoseconds.
- * \note Negative epoch seconds are supported via \ref mptar_int64, but writing a negative 
- *       timestamp forces the emission of a PAX extended header because standard USTAR formats 
+ * \note Negative epoch seconds are supported via \ref mptar_int64, but writing a negative
+ *       timestamp forces the emission of a PAX extended header because standard USTAR formats
  *       cannot natively represent negative time values.
  */
 typedef struct {
     /**
      * \brief Standard Unix timestamp in seconds.
-     * \note Supports negative epoch values. Writing a negative timestamp forces 
-     *       the emission of a PAX extended header because standard USTAR headers 
+     * \note Supports negative epoch values. Writing a negative timestamp forces
+     *       the emission of a PAX extended header because standard USTAR headers
      *       cannot natively represent negative time values.
      */
     mptar_int64 sec;
 
     /**
      * \brief Sub-second precision in nanoseconds.
-     * \note Must not exceed 999,999,999 when writing, or an error will occur. 
-     *       Attempting to write an invalid nanosecond value triggers a specific error: 
+     * \note Must not exceed 999,999,999 when writing, or an error will occur.
+     *       Attempting to write an invalid nanosecond value triggers a specific error:
      *       \ref MPTAR_ERR_NS_CONVERSION_FAILED.
      */
     mptar_uint32 nsec;
 } mptar_timespec;
 
 /**
- * \brief Optional timestamp container. 
+ * \brief Optional timestamp container.
  */
 typedef struct {
     mptar_timespec value; /**< High-resolution timestamp value. */
@@ -661,9 +661,9 @@ typedef struct {
 
 /**
  * \brief Universal, high-level archive entry metadata.
- * \note Unlike the fixed-size on-disk \ref mptar_header, this structure uses spacious 
- *       data types (such as 64-bit integers for IDs and sizes) and supports unbounded strings 
- *       (like fully unconstrained paths and usernames). Time values like \ref mtime support 
+ * \note Unlike the fixed-size on-disk \ref mptar_header, this structure uses spacious
+ *       data types (such as 64-bit integers for IDs and sizes) and supports unbounded strings
+ *       (like fully unconstrained paths and usernames). Time values like \ref mtime support
  *       sub-second nanosecond precision and negative epochs.
  */
 typedef struct {
@@ -690,10 +690,10 @@ typedef struct {
 
     /**
      * \brief File entry type flag.
-     * \note Standard values include: 
+     * \note Standard values include:
      *   - \c '0' or \c '\0': Regular file - \ref MPTAR_FILE and \ref MPTAR_FILE_LEGACY
      *   - \c '1': Hard link - \ref MPTAR_HARD_LINK
-     *   - \c '2': Symbolic link - \ref MPTAR_SYMLINK 
+     *   - \c '2': Symbolic link - \ref MPTAR_SYMLINK
      *   - \c '3': Character special file - \ref MPTAR_CHAR_FILE
      *   - \c '4': Block special file - \ref MPTAR_BLOCK_FILE
      *   - \c '5': Directory - \ref MPTAR_DIRECTORY
@@ -701,7 +701,7 @@ typedef struct {
      *   - \c '7': Contiguous file - \ref MPTAR_CONTINOUS_FILE
      *   - \c 'x': PAX extended header - \ref MPTAR_PAX_EX_HEADER
      *   - \c 'g': PAX global extended header - \ref MPTAR_PAX_GLOBAL_EX_HEADER
-     * 
+     *
      * See \ref mptar_typeflags for defines of those.
      */
     char typeflag;
@@ -771,8 +771,8 @@ typedef struct {
 
 /**
  * \brief Reads and parses the next header entry in the tar archive.
- * \details Iterates through the input stream handling standard USTAR header blocks, PAX extended attributes, 
- *          and unhandled extension records, populating the destination metadata structure with parsed file 
+ * \details Iterates through the input stream handling standard USTAR header blocks, PAX extended attributes,
+ *          and unhandled extension records, populating the destination metadata structure with parsed file
  *          attributes, paths, and allocation configurations.
  * \param reader Pointer to initialized \ref mptar_reader context.
  * \param out_meta Output structure populated with entry \ref mptar_metadata.
@@ -782,9 +782,9 @@ int mptar_read_header(mptar_reader* reader, mptar_metadata* out_meta);
 
 /**
  * \brief Reads a slice of current tar file entry payload data into a buffer.
- * \details Validates reader state, ensures proper block stream alignment, clamps read requests 
+ * \details Validates reader state, ensures proper block stream alignment, clamps read requests
  *          to remaining entry payload lengths, and reads data via the underlying callback reader.
- * \note Must be called after a header has been successfully read, as reading a header 
+ * \note Must be called after a header has been successfully read, as reading a header
  *       initializes the necessary remaining payload byte counter (\c bytes_left) for the current entry.
  * \param reader Pointer to initialized \ref mptar_reader context.
  * \param buffer Output buffer to copy payload data.
@@ -796,7 +796,7 @@ mptar_size_t mptar_read_data_chunk(mptar_reader* reader, void* buffer, mptar_siz
 
 /**
  * \brief Discards data by reading the remaining payload bytes in the current tar entry stream.
- * \details Actively reads and discards any remaining unread bytes of the active entry from the input stream 
+ * \details Actively reads and discards any remaining unread bytes of the active entry from the input stream
  *          and synchronizes block alignment via active stream discarding.
  * \note After returning \ref MPTAR_OK, the remaining payload byte counter (\c bytes_left) is guaranteed to be 0.
  * \param reader Pointer to initialized \ref mptar_reader context.
@@ -805,10 +805,10 @@ mptar_size_t mptar_read_data_chunk(mptar_reader* reader, void* buffer, mptar_siz
 int mptar_discard_data(mptar_reader* reader);
 
 /**
- * \brief Directly aligns the reader to the next 512-byte header boundary by updating stream offsets and resetting bytes_left to 0 
+ * \brief Directly aligns the reader to the next 512-byte header boundary by updating stream offsets and resetting bytes_left to 0
  *        without actually performing reads.
  * \note Call this function if you read or processed payload bytes manually without using \ref mptar_read_data_chunk.
- * \warning This function does not actually read from or advance the underlying stream; it only adjusts internal tracking counters, 
+ * \warning This function does not actually read from or advance the underlying stream; it only adjusts internal tracking counters,
  *          assuming the user has already externally consumed the payload bytes.
  * \param reader Pointer to initialized \ref mptar_reader context.
  * \return \ref MPTAR_OK on success, or \ref MPTAR_ERR_INVALID_ARG if the reader pointer is invalid.
@@ -817,11 +817,11 @@ int mptar_skip_data(mptar_reader* reader);
 
 /**
  * \brief Frees internal heap resources allocated inside a metadata structure during header parsing.
- * \details Releases allocated memory for path, link target, user name, and group name strings 
+ * \details Releases allocated memory for path, link target, user name, and group name strings
  *          using the reader's configured memory allocator if they were internally allocated.
- * \warning Since \ref mptar_metadata can be shared or reused, this should not be called on metadata 
- *          that was not allocated by the reader. Although calling it on unmanaged metadata is generally 
- *          guarded internally by checking \c !meta->internal_alloc (which indicates whether the memory 
+ * \warning Since \ref mptar_metadata can be shared or reused, this should not be called on metadata
+ *          that was not allocated by the reader. Although calling it on unmanaged metadata is generally
+ *          guarded internally by checking \c !meta->internal_alloc (which indicates whether the memory
  *          was dynamically allocated by the library), doing so should be avoided.
  * \param reader Pointer to initialized \ref mptar_reader context containing memory configuration.
  * \param meta Pointer to metadata \ref mptar_metadata to clean up.
@@ -849,7 +849,7 @@ typedef mptar_size_t (*mptar_write_fn)(void* user_data, const void* buffer, mpta
 
 /**
  * \brief Archive writer state and context structure.
- * \note The remaining payload byte counter (\ref bytes_left) must be 0 before finalizing an entry; 
+ * \note The remaining payload byte counter (\ref bytes_left) must be 0 before finalizing an entry;
  *       attempting to finalize while bytes remain will trigger \ref MPTAR_ERR_INCOMPLETE_PAYLOAD.
  */
 typedef struct {
@@ -862,11 +862,11 @@ typedef struct {
 
 /**
  * \brief Formats and emits a new header entry to the output stream.
- * \details Validates the provided metadata parameters, checks whether any fields exceed standard 
- *          POSIX USTAR boundary limits (such as paths, sizes, large timestamps, or high user/group IDs), 
+ * \details Validates the provided metadata parameters, checks whether any fields exceed standard
+ *          POSIX USTAR boundary limits (such as paths, sizes, large timestamps, or high user/group IDs),
  *          and generates either a standard USTAR header or both a PAX extended header and a USTAR header.
- * \note This function also updates the writer's internal state to match the provided metadata. 
- *       For example, if the metadata specifies a file payload size of 10 MB, the writer's 
+ * \note This function also updates the writer's internal state to match the provided metadata.
+ *       For example, if the metadata specifies a file payload size of 10 MB, the writer's
  *       \ref mptar_writer::bytes_left counter will be initialized to that value.
  * \param ctx Pointer to initialized \ref mptar_writer context.
  * \param meta Pointer to the \ref mptar_metadata structure of am entry to create.
@@ -876,11 +876,11 @@ int mptar_write_header(mptar_writer* ctx, const mptar_metadata* meta);
 
 /**
  * \brief Streams a payload chunk for the current entry out to storage.
- * \details Validates the available data capacity remaining for the current entry (`bytes_left`), 
- *          clamps the write size if it exceeds the expected entry length, and transmits the bytes 
+ * \details Validates the available data capacity remaining for the current entry (`bytes_left`),
+ *          clamps the write size if it exceeds the expected entry length, and transmits the bytes
  *          via the writer's underlying I/O stream callback.
- * \warning The output error pointer (\c out_err) should always be checked. If a write fails 
- *          or writes fewer bytes than requested, the underlying stream can become corrupted. 
+ * \warning The output error pointer (\c out_err) should always be checked. If a write fails
+ *          or writes fewer bytes than requested, the underlying stream can become corrupted.
  * \param ctx Pointer to initialized \ref mptar_writer context.
  * \param buffer Buffer holding payload data to write.
  * \param size Number of bytes in input buffer to write.
@@ -901,7 +901,7 @@ int mptar_write_finalize(mptar_writer* ctx, const mptar_metadata* meta);
 
 /**
  * \brief Writes standard POSIX End-of-Archive (EOA) zero blocks to properly terminate the archive stream.
- * \details Appends the standard tar end-of-archive marker blocks (two consecutive 512-byte blocks of zeroes) 
+ * \details Appends the standard tar end-of-archive marker blocks (two consecutive 512-byte blocks of zeroes)
  *          to properly terminate the archive data stream.
  * \param ctx Pointer to initialized writer context.
  * \return \ref MPTAR_OK on success, or a negative error code.

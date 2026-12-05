@@ -76,7 +76,7 @@ static int mptario_convert_utf8_to_wchar(const char* path, wchar_t **out_wpath, 
         return MPTARIO_ERR_INVALID_ARG;
     }
 
-    *out_wpath = wpath; 
+    *out_wpath = wpath;
     if(out_wpath_len) *out_wpath_len = wpath_len;
     return MPTARIO_OK;
 }
@@ -114,11 +114,11 @@ int mptario_dir_open(const char *path, mptario_dir *dir, mptar_memory_cfg *mem) 
 
     dir->handle = hFind;
     dir->is_first = 1;
-    
+
     return MPTARIO_OK;
 #else
     (void)mem; // Unused on POSIX
-    
+
     DIR *d = opendir(path);
     if (!d) {
         if (errno == ENOENT || errno == ENOTDIR) return MPTARIO_ERR_NOT_FOUND;
@@ -149,15 +149,15 @@ int mptario_dir_next(mptario_dir *dir, mptario_dirent *out_ent) {
         }
 
         /* Skip '.' and '..' */
-        if (dir->fdata.cFileName[0] == L'.' && 
+        if (dir->fdata.cFileName[0] == L'.' &&
            (dir->fdata.cFileName[1] == L'\0' || (dir->fdata.cFileName[1] == L'.' && dir->fdata.cFileName[2] == L'\0'))) {
             continue;
         }
 
         int converted = WideCharToMultiByte(
-            CP_UTF8, 0, 
-            dir->fdata.cFileName, -1, 
-            out_ent->name, sizeof(out_ent->name), 
+            CP_UTF8, 0,
+            dir->fdata.cFileName, -1,
+            out_ent->name, sizeof(out_ent->name),
             NULL, NULL
         );
 
@@ -177,13 +177,13 @@ int mptario_dir_next(mptario_dir *dir, mptario_dirent *out_ent) {
 
     while ((entry = readdir(dir->dir_ptr)) != NULL) {
         /* Skip '.' and '..' */
-        if (entry->d_name[0] == '.' && 
+        if (entry->d_name[0] == '.' &&
            (entry->d_name[1] == '\0' || (entry->d_name[1] == '.' && entry->d_name[2] == '\0'))) {
             continue;
         }
 
         mptar_size_t name_len = mptar_strnlen(entry->d_name, sizeof(out_ent->name));
-        
+
         if (name_len >= sizeof(out_ent->name)) {
             return MPTARIO_ERR_BUFFER_TOO_SMALL;
         }
@@ -233,11 +233,11 @@ void mptario_init_refs(void) {
 
 /**
  * \brief Converts a Windows FILETIME to a mptar_timespec.
- * 
- * Transforms a Windows file time (100-nanosecond ticks since January 1, 1601) 
- * into Unix time represented in seconds and nanoseconds since January 1, 1970. 
+ *
+ * Transforms a Windows file time (100-nanosecond ticks since January 1, 1601)
+ * into Unix time represented in seconds and nanoseconds since January 1, 1970.
  * Timestamps predating the Unix epoch are clamped to zero.
- * 
+ *
  * \param ft Pointer to the source Windows FILETIME structure.
  * \param ts Pointer to the destination mptar_timespec structure.
  */
@@ -250,7 +250,7 @@ static void mptar_filetime_to_timespec(const FILETIME *ft, mptar_timespec *ts) {
     }
 
     unsigned long long unix_intervals = intervals - UNIX_EPOCH_INTERVALS;
-    
+
     ts->sec = (mptar_int64)(unix_intervals / 10000000ULL);
     ts->nsec = (mptar_uint32)((unix_intervals % 10000000ULL) * 100);
 }
@@ -293,11 +293,11 @@ int mptario_get_fileinfo(const char *path, mptario_fileinfo *out_info, mptar_mem
     bool got_id = false;
     // Uses the modern FILE_ID_INFO that handles ReFS
     if (s_pfnGetFileInformationByHandleEx) {
-        MPTAR_FILE_ID_INFO file_id_info;            
+        MPTAR_FILE_ID_INFO file_id_info;
         if (s_pfnGetFileInformationByHandleEx(hFile, FileIdInfo, &file_id_info, sizeof(file_id_info))) {
             mptar_uint64 low, high;
             mptar_memcpy(&low, &file_id_info.Identifier[0], 8);
-            mptar_memcpy(&high, &file_id_info.Identifier[8], 8);                
+            mptar_memcpy(&high, &file_id_info.Identifier[8], 8);
             out_info->file_id.volume_serial = file_id_info.VolumeSerialNumber;
             out_info->file_id.low = low;
             out_info->file_id.high = high;
@@ -315,7 +315,7 @@ int mptario_get_fileinfo(const char *path, mptario_fileinfo *out_info, mptar_mem
         if(!got_id){
             out_info->file_id.volume_serial = handle_info.dwVolumeSerialNumber;
             out_info->file_id.low = ((mptar_uint64)handle_info.nFileIndexHigh << 32) | handle_info.nFileIndexLow;
-        } 
+        }
 #else
         out_info->file_id.primary = handle_info.dwVolumeSerialNumber;
         out_info->file_id.secondary = ((mptar_uint64)handle_info.nFileIndexHigh << 32) | handle_info.nFileIndexLow;
@@ -463,8 +463,8 @@ safe_new_handle_fallback:
         if(required_wchar_len <= 0) {
             CloseHandle(hFile);
             return (int)GetLastError();
-        } 
-        
+        }
+
         symlink_wchar = (wchar_t*)mem->alloc(mem->alloc_user_data, required_wchar_len * sizeof(wchar_t));
         if(!symlink_wchar) {
             CloseHandle(hFile);
@@ -519,7 +519,7 @@ safe_new_handle_fallback:
             path_buffer = reparseData->SymbolicLinkReparseBuffer.PathBuffer;
             sub_offset = reparseData->SymbolicLinkReparseBuffer.SubstituteNameOffset;
             sub_len = reparseData->SymbolicLinkReparseBuffer.SubstituteNameLength;
-        } 
+        }
         else if (reparseData->ReparseTag == IO_REPARSE_TAG_MOUNT_POINT) {
             is_directory = true;
             path_buffer = reparseData->MountPointReparseBuffer.PathBuffer;
@@ -552,7 +552,7 @@ safe_new_handle_fallback:
     int required_utf8_len = WideCharToMultiByte(CP_UTF8, 0, symlink_wchar, -1, MPTAR_NULL, 0, MPTAR_NULL, MPTAR_NULL);
     if(required_utf8_len <= 0) {
         if(mem->free) mem->free(mem->alloc_user_data, symlink_wchar);
-        return (int)GetLastError(); 
+        return (int)GetLastError();
     }
 
     char* symlink_utf8 = mem->alloc(mem->alloc_user_data, (mptar_size_t)required_utf8_len + additional_space);
@@ -572,7 +572,7 @@ safe_new_handle_fallback:
     if(symlink_utf8_len <= 0) {
         return GetLastError();
     }
-    
+
     symlink_utf8_len += additional_space;
     if(additional_space > 0) {
         symlink_utf8[symlink_utf8_len-2] = '/';
@@ -581,7 +581,7 @@ safe_new_handle_fallback:
 
     *symlink_target = symlink_utf8;
     *symlink_target_len = symlink_utf8_len;
-    
+
     return MPTARIO_OK;
 }
 
@@ -614,11 +614,11 @@ static int mptario_set_symlink_win(mptar_metadata *meta, const char *path, HANDL
         }
 
         char* relative_symlink_target = mem->alloc(mem->alloc_user_data, relative_symlink_len+1); // +1 for \0
-        if(!relative_symlink_target){ 
+        if(!relative_symlink_target){
             if(mem->free) mem->free(mem->alloc_user_data, symlink_target);
             return MPTARIO_ERR_OUT_OF_MEMORY;
         }
-        
+
         mptar_size_t relative_target_offset = absolute_path_len + symlink_offset;
         mptar_memcpy(relative_symlink_target, symlink_target + relative_target_offset, symlink_target_len - relative_target_offset);
         relative_symlink_target[relative_symlink_len] = '\0';
@@ -643,7 +643,7 @@ static int mptario_set_symlink_posix(mptar_metadata *meta, mptario_fileinfo *inf
         if(mem->free) mem->free(mem->alloc_user_data, symlink_target);
         return MPTARIO_ERR_INVALID_ARG;
     }
-    
+
     symlink_target[symlink_target_len] = '\0';
 
     mptar_size_t path_len = mptar_strlen(path);
@@ -659,11 +659,11 @@ static int mptario_set_symlink_posix(mptar_metadata *meta, mptario_fileinfo *inf
         }
 
         char* relative_symlink_target = mem->alloc(mem->alloc_user_data, relative_symlink_len+1); // +1 for \0
-        if(!relative_symlink_target){ 
+        if(!relative_symlink_target){
             if(mem->free) mem->free(mem->alloc_user_data, symlink_target);
             return MPTARIO_ERR_OUT_OF_MEMORY;
         }
-        
+
         mptar_memcpy(relative_symlink_target, symlink_target + absolute_path_len, symlink_target_len - absolute_path_len);
         relative_symlink_target[relative_symlink_len] = '\0';
 
@@ -684,7 +684,7 @@ static int mptario_get_hardlink_entry(mptario_fileinfo *info, mptario_write_cont
     if (!ctx->hardlink_registry) {
         ctx->hardlink_registry = mem->alloc(mem->alloc_user_data, sizeof(mptario_hardlink_registry));
         if (!ctx->hardlink_registry) return MPTARIO_ERR_OUT_OF_MEMORY;
-        
+
         ctx->hardlink_registry->entries = MPTAR_NULL;
         ctx->hardlink_registry->count = 0;
         ctx->hardlink_registry->capacity = 0;
@@ -706,17 +706,17 @@ static int mptario_get_hardlink_entry(mptario_fileinfo *info, mptario_write_cont
         if (ctx->hardlink_registry->capacity <= ctx->hardlink_registry->count) {
             mptar_size_t old_capacity = ctx->hardlink_registry->capacity;
             mptar_size_t new_capacity = (old_capacity == 0) ? 16 : old_capacity * 2;
-            
+
             void *new_entries = mem->alloc(mem->alloc_user_data, new_capacity * sizeof(mptario_hardlink_entry));
             if (!new_entries) return MPTARIO_ERR_OUT_OF_MEMORY;
-        
+
             if (old_capacity > 0) {
                 mptar_memcpy(new_entries, ctx->hardlink_registry->entries, sizeof(mptario_hardlink_entry) * ctx->hardlink_registry->count);
                 if (mem->free) {
                     mem->free(mem->alloc_user_data, ctx->hardlink_registry->entries);
                 }
             }
-        
+
             ctx->hardlink_registry->entries = new_entries;
             ctx->hardlink_registry->capacity = new_capacity;
         }
@@ -771,7 +771,7 @@ static int mptario_write_file_win(wchar_t* wpath, mptar_uint64 size, mptario_wri
 
         remaining -= bytes_read;
     }
-    
+
     if(localhFile) CloseHandle(hFile);
 
     return MPTARIO_OK;
@@ -811,7 +811,7 @@ static int mptario_write_file_posix(const char* path, mptar_uint64 size, mptario
 /**
  * \brief Writes a tar archive entry using the minipaxtar library.
  *
- * Populates header metadata from the provided \p info and \p relpath, 
+ * Populates header metadata from the provided \p info and \p relpath,
  * If file, it reads data from the given absolute \p path and writes it with \p ctx->writer
  *
  * \param info Pointer to the entry info structure with metadata to write.
@@ -839,7 +839,7 @@ static int mptario_write_entry(mptario_fileinfo *info, const char *path, const c
     bool needs_data_written = (is_file && info->size > 0);
     bool uses_path = needs_data_written || info->type == MPTAR_TYPE_SYMLINK;
     int status = MPTARIO_OK;
-    
+
     if (uses_path) {
 #if defined(_WIN32)
         wchar_t *wpath = MPTAR_NULL;
@@ -851,7 +851,7 @@ static int mptario_write_entry(mptario_fileinfo *info, const char *path, const c
             status = mptario_set_symlink_win(&meta, path, (HANDLE)handle, relpath, wpath, mem);
 #else
             status = mptario_set_symlink_posix(&meta, info, path, relpath, mem);
-#endif      
+#endif
             if(status != MPTARIO_OK){
                 if(mem->free && meta.link_target) mem->free(mem->alloc_user_data, (void*)meta.link_target);
                 goto path_cleanup;
@@ -867,7 +867,7 @@ static int mptario_write_entry(mptario_fileinfo *info, const char *path, const c
             if(info->hardlink_count > 1){
                 mptario_hardlink_entry* entry;
                 int status = mptario_get_hardlink_entry(info, ctx, &entry);
-                if(status < 0) goto path_cleanup; 
+                if(status < 0) goto path_cleanup;
 
                 if(entry != MPTAR_NULL){
                     has_hardlink_entry = true;
@@ -886,14 +886,14 @@ static int mptario_write_entry(mptario_fileinfo *info, const char *path, const c
                 #else
                     status = mptario_write_file_posix(path, info->size, ctx);
                 #endif
-                
+
                 if(status != MPTARIO_OK) goto path_cleanup;
                 if(info->hardlink_count > 1){
                     mptar_size_t relpath_len = mptar_strlen(relpath);
                     char* new_relpath = (char*)mem->alloc(mem->alloc_user_data, relpath_len + 1);
                     if(!new_relpath){
                         status = MPTARIO_ERR_OUT_OF_MEMORY;
-                        goto path_cleanup;  
+                        goto path_cleanup;
                     }
 
                     mptar_memcpy(new_relpath, relpath, relpath_len);
@@ -903,7 +903,7 @@ static int mptario_write_entry(mptario_fileinfo *info, const char *path, const c
                         .file_id = info->file_id,
                         .archive_path = new_relpath
                     };
-                    
+
                     ctx->hardlink_registry->entries[ctx->hardlink_registry->count] = entry;
                     ctx->hardlink_registry->count += 1;
                 }
@@ -932,22 +932,22 @@ path_cleanup: // Cleans up wpath on windows.
 
 /**
  * \brief Recursively traverses a directory path and writes its entries into the archive.
- * 
- * This internal helper function walks through directories and files starting from the 
- * given path, maintaining base length offsets to ensure that paths stored in the archive 
+ *
+ * This internal helper function walks through directories and files starting from the
+ * given path, maintaining base length offsets to ensure that paths stored in the archive
  * are relative rather than absolute.
- * 
- * \note **Important Path Requirement:** The input string passed to `path` must be properly 
- * formatted and terminated (expecting trailing slash so that initial offset calculations 
+ *
+ * \note **Important Path Requirement:** The input string passed to `path` must be properly
+ * formatted and terminated (expecting trailing slash so that initial offset calculations
  * remain reliable across recursion levels.
- * 
+ *
  * \param path             The current absolute or relative directory path being traversed.
  * \param base_len         The string length of the current base prefix used for relative path stripping.
  * \param initial_base_len The original, unchanging base length captured at the root of the archive operation.
  *                         Should be the length counting '/', but not counting \0.
  * \param writer           A pointer to the active \ref mptar_writer stream configuration and callback structure.
- * 
- * \return Returns \ref MPTARIO_OK on successful traversal and writing, or a negative error code 
+ *
+ * \return Returns \ref MPTARIO_OK on successful traversal and writing, or a negative error code
  *         if an I/O, traversal, or header generation failure occurs.
  */
 static int mptario_write_recursive(const char *path, mptar_size_t base_len, mptar_size_t initial_base_len, mptario_write_context *ctx) {
@@ -1016,9 +1016,9 @@ int mptario_pack_stream(mptario_write_context *ctx, const char *path)
     int needs_slash = (path_len > 0 && path[path_len - 1] != '/' && path[path_len - 1] != '\\');
     mptar_size_t needed = path_len + (needs_slash ? 2 : 1);
     char *base_path = NULL;
-    
+
     mptar_size_t target_size = (ctx->buf_size > 0) ? ctx->buf_size : MPTARIO_DEFAULT_CHUNK_SIZE;
-    bool needs_buf_free = false; 
+    bool needs_buf_free = false;
     if (ctx->buf == MPTAR_NULL) {
         ctx->buf = (char*)mem->alloc(mem->alloc_user_data, target_size);
         if (!ctx->buf) return MPTARIO_ERR_OUT_OF_MEMORY;
@@ -1044,7 +1044,7 @@ int mptario_pack_stream(mptario_write_context *ctx, const char *path)
     }
 
     int res = mptario_write_recursive(base_path, path_len, path_len, ctx);
-    
+
     if(mem->free) mem->free(mem->alloc_user_data, base_path);
     if (needs_buf_free) {
         if(mem->free) mem->free(mem->alloc_user_data, ctx->buf);
@@ -1053,7 +1053,7 @@ int mptario_pack_stream(mptario_write_context *ctx, const char *path)
 
     mptario_free_hardlink_registry(ctx->hardlink_registry, mem);
     ctx->hardlink_registry = MPTAR_NULL;
-    
+
     if (res < 0) return res;
     return mptar_close_archive(ctx->writer);
 }
@@ -1061,11 +1061,11 @@ int mptario_pack_stream(mptario_write_context *ctx, const char *path)
 #if defined(_WIN32) // mptar_timespec_to_filetime
 /**
  * \brief Converts an mptar_timespec to a Windows FILETIME.
- * 
- * Transforms Unix time represented in seconds and nanoseconds since January 1, 1970 
- * into a Windows file time (100-nanosecond ticks since January 1, 1601). 
+ *
+ * Transforms Unix time represented in seconds and nanoseconds since January 1, 1970
+ * into a Windows file time (100-nanosecond ticks since January 1, 1601).
  * Timestamps predating the Unix epoch are clamped to zero.
- * 
+ *
  * \param ts Pointer to the source mptar_timespec structure.
  * \param ft Pointer to the destination FILETIME structure.
  */
@@ -1097,7 +1097,7 @@ int mptario_create_directory(const char *path, mptar_uint32 mode, mptar_memory_c
     BOOL success = CreateDirectoryW(wpath, NULL);
     DWORD err = success ? 0 : GetLastError();
     if (mem->free)mem->free(mem->alloc_user_data, wpath);
-   
+
     if (!success && err != ERROR_ALREADY_EXISTS) {
         if (err == ERROR_ACCESS_DENIED) return MPTARIO_ERR_ACCESS_DENIED;
         if (err == ERROR_PATH_NOT_FOUND || err == ERROR_FILE_NOT_FOUND) return MPTARIO_ERR_NOT_FOUND;
@@ -1137,7 +1137,7 @@ static int mptario_extract_file(mptar_reader *reader, const char *full_path, mpt
     int status = MPTAR_OK;
     while ((bytes_read = mptar_read_data_chunk(reader, chunk_buf, chunk_size, &status)) > 0) {
         if (status != MPTAR_OK) goto error;
-        
+
         DWORD written;
         if (!WriteFile(out_file, chunk_buf, (DWORD)bytes_read, &written, NULL) || written != bytes_read) {
             status = GetLastError();
@@ -1194,7 +1194,7 @@ error:
                 status = errno;
                 goto error;
             }
-            
+
             if (written == 0) {
                 errno = ENOSPC;
                 status = errno;
@@ -1251,7 +1251,7 @@ static int mptario_extract_symlink(mptar_reader *reader, const char *full_path, 
 
 #if defined(_WIN32)
     if(!mem || !mem->alloc) return MPTARIO_ERR_INVALID_ARG;
-    
+
     wchar_t *wpath = MPTAR_NULL;
     int result = mptario_convert_utf8_to_wchar(full_path, &wpath, MPTAR_NULL, 0, mem);
     if(result != MPTARIO_OK) return result;
@@ -1263,7 +1263,7 @@ static int mptario_extract_symlink(mptar_reader *reader, const char *full_path, 
         if (mem->free) mem->free(mem->alloc_user_data, wpath);
         return result;
     }
-    
+
     DWORD flags = wtarget[wtarget_len-2] == '/' ? SYMBOLIC_LINK_FLAG_DIRECTORY : 0;
     BOOL success = CreateSymbolicLinkW(wpath, wtarget, flags);
     DWORD err = success ? 0 : GetLastError();
@@ -1314,7 +1314,7 @@ static int mptario_extract_hardlink(mptar_reader *reader, const char *full_path,
     wchar_t *wexisting = MPTAR_NULL;
     result = mptario_convert_utf8_to_wchar(existing_path, &wexisting, MPTAR_NULL, 0, mem);
     if(result != MPTARIO_OK) {
-        if(mem->free){ 
+        if(mem->free){
             mem->free(mem->alloc_user_data, existing_path);
             mem->free(mem->alloc_user_data, wnew);
         }
@@ -1324,7 +1324,7 @@ static int mptario_extract_hardlink(mptar_reader *reader, const char *full_path,
     BOOL success = CreateHardLinkW(wnew, wexisting, NULL);
     DWORD err = success ? 0 : GetLastError();
 
-    if (mem->free){ 
+    if (mem->free){
         mem->free(mem->alloc_user_data, wnew);
         mem->free(mem->alloc_user_data, wexisting);
         mem->free(mem->alloc_user_data, existing_path);

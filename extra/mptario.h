@@ -27,8 +27,8 @@ extern "C" {
 /**
  * \defgroup mptario_error_codes MPTARIO Error Codes
  * \brief Negative error codes returned by mptario high-level archiving operations.
- * 
- * \note Mptario-specific error codes start at -100 to provide a safety buffer 
+ *
+ * \note Mptario-specific error codes start at -100 to provide a safety buffer
  *       against underlying minipaxtar error codes (-1 to -13).
  * @{
  */
@@ -47,42 +47,42 @@ extern "C" {
 /**
  * \brief Extra character length needed to append the directory search wildcard ("&#47;*").
  */
-#define MPTARIO_SEARCH_SUFFIX_LEN 2 
+#define MPTARIO_SEARCH_SUFFIX_LEN 2
 
 /**
  * \brief Represents an uninitialized, invalid, or unknown file entry type.
- * 
- * Used during file info extraction and validation to ensure malformed 
+ *
+ * Used during file info extraction and validation to ensure malformed
  * or unrecognized directory entries are safely skipped or rejected.
  */
 #define MPTARIO_UNKNOWN_TYPE -1
 
 /**
  * \brief Maximum stack-allocated buffer length for UTF-8 / ANSI paths.
- * 
- * Set to 1024 bytes to accommodate typical deep file paths on both Windows 
- * and POSIX systems without triggering heap allocations. If a path exceeds 
+ *
+ * Set to 1024 bytes to accommodate typical deep file paths on both Windows
+ * and POSIX systems without triggering heap allocations. If a path exceeds
  * this length, mptario gracefully falls back to the configured heap allocator.
  */
 #define MPTARIO_STACK_PATH_LEN 1024
 
 /**
  * \brief Maximum stack-allocated buffer length for Windows wide-character paths (`wchar_t`).
- * 
- * Set to 520 characters (equivalent to double MAX_PATH / Windows long path safety margin) 
+ *
+ * Set to 520 characters (equivalent to double MAX_PATH / Windows long path safety margin)
  * to handle `CreateFileW` path conversions on the stack safely and efficiently.
  */
 #define MPTARIO_STACK_WPATH_LEN 520
 
 /**
- * \brief Represents the timestamp of the Unix Epoch (January 1, 1970) in Windows FILETIME units (100-ns ticks since January 1, 1601).  
+ * \brief Represents the timestamp of the Unix Epoch (January 1, 1970) in Windows FILETIME units (100-ns ticks since January 1, 1601).
  */
 #define UNIX_EPOCH_INTERVALS   116444736000000000ULL
 
 /**
  * \brief Default chunk/buffer size used for file read and write operations.
  *
- * Used internally when allocating a temporary I/O buffer if none is provided 
+ * Used internally when allocating a temporary I/O buffer if none is provided
  * in the active write context (i.e., when the context buffer is set to `MPTAR_NULL`).
  */
 #define MPTARIO_DEFAULT_CHUNK_SIZE 65536
@@ -92,8 +92,8 @@ extern "C" {
  * \brief Dynamic loading definitions and SDK fallbacks for 128-bit ReFS file IDs.
  *
  * These definitions are required because older Windows SDKs (prior to Windows 8)
- * do not define `FILE_ID_INFO` or `FileIdInfo`. Furthermore, `GetFileInformationByHandleEx` 
- * must be resolved dynamically via `GetProcAddress` to maintain runtime compatibility 
+ * do not define `FILE_ID_INFO` or `FileIdInfo`. Furthermore, `GetFileInformationByHandleEx`
+ * must be resolved dynamically via `GetProcAddress` to maintain runtime compatibility
  * with Windows XP and Windows 7 while still supporting ReFS on newer Windows versions.
  * @{
  */
@@ -134,9 +134,9 @@ typedef struct {
     mptar_uint64 low;           /**< Lower 64 bits of the file ID. */
     mptar_uint64 high;          /**< Upper 64 bits (used for 128-bit ReFS IDs, 0 on NTFS). */
 #else
-    /** 
+    /**
      * \brief Shared 2-field layout for Windows (without ReFS) and POSIX.
-     * 
+     *
      * - Windows: primary = volume serial, secondary = file index.
      * - POSIX: primary = device ID (st_dev), secondary = inode number (st_ino).
      */
@@ -178,8 +178,8 @@ typedef struct {
 
 /**
  * \brief Archive operation context.
- * 
- * Bundles the underlying `minipaxtar` writer configuration with a reusable 
+ *
+ * Bundles the underlying `minipaxtar` writer configuration with a reusable
  * streaming chunk buffer to optimize throughput and eliminate per-file allocations.
  */
 typedef struct {
@@ -227,8 +227,8 @@ typedef struct {
 
 #if defined(_WIN32)
     /**
-     * \brief Internal runtime flag tracking whether symbolic link creation 
-     * has failed due to privilege restrictions, caching the state 
+     * \brief Internal runtime flag tracking whether symbolic link creation
+     * has failed due to privilege restrictions, caching the state
      * to avoid redundant system calls.
      */
     bool internal_symlink_privilege_failed;
@@ -284,8 +284,8 @@ void mptario_free_wrapper(void* user_data, void* ptr);
 /**
  * \brief Initializes runtime function pointers for 128-bit ReFS support on Windows.
  *
- * Resolves `GetFileInformationByHandleEx` dynamically via `GetProcAddress` 
- * to enable 128-bit file ID retrieval on ReFS volumes while preserving runtime 
+ * Resolves `GetFileInformationByHandleEx` dynamically via `GetProcAddress`
+ * to enable 128-bit file ID retrieval on ReFS volumes while preserving runtime
  * compatibility with older Windows versions (XP and 7).
  */
 void mptario_init_refs(void);
@@ -293,7 +293,7 @@ void mptario_init_refs(void);
 /**
  * \brief No-op macro for platforms or build configurations without ReFS support.
  *
- * Evaluates to `((void)0)` on POSIX systems or when `MPTARIO_NO_REFS` is defined, 
+ * Evaluates to `((void)0)` on POSIX systems or when `MPTARIO_NO_REFS` is defined,
  * eliminating runtime overhead and dead code.
  */
 #define mptario_init_refs() ((void)0)
@@ -302,7 +302,7 @@ void mptario_init_refs(void);
 /**
  * \brief Opens a directory stream for entry iteration.
  *
- * On Windows, prepares wildcards and invokes \c FindFirstFileW. On POSIX, opens 
+ * On Windows, prepares wildcards and invokes \c FindFirstFileW. On POSIX, opens
  * a stream using \c opendir.
  *
  * \param[in]  path Null-terminated UTF-8 path to the directory.
@@ -321,8 +321,8 @@ int mptario_dir_open(const char *path, mptario_dir *dir, mptar_memory_cfg *mem);
  * \brief Reads the next entry from an open directory stream.
  *
  * Automatically filters out the '.' and '..' pseudo-directory entries. Decodes
- * entry names to UTF-8 on Windows. This function does not query or populate 
- * detailed entry file types/attributes; use \ref mptario_get_fileinfo on 
+ * entry names to UTF-8 on Windows. This function does not query or populate
+ * detailed entry file types/attributes; use \ref mptario_get_fileinfo on
  * concatenated paths when metadata is needed.
  *
  * \param[in]  dir     Pointer to an initialized \ref mptario_dir instance.
@@ -357,10 +357,10 @@ int mptario_get_fileinfo(const char *path, mptario_fileinfo *out_info, mptar_mem
 /**
  * \brief Recursively packs a filesystem directory stream using an initialized mptar_writer.
  *
- * If the I/O buffer within the provided write context is set to `MPTAR_NULL`, 
- * this function automatically allocates a temporary buffer of size `MPTARIO_DEFAULT_CHUNK_SIZE` 
- * for streaming data, and ensures it is safely freed before returning. If a pre-allocated 
- * buffer is already provided in the context, it will be used directly without any additional allocation 
+ * If the I/O buffer within the provided write context is set to `MPTAR_NULL`,
+ * this function automatically allocates a temporary buffer of size `MPTARIO_DEFAULT_CHUNK_SIZE`
+ * for streaming data, and ensures it is safely freed before returning. If a pre-allocated
+ * buffer is already provided in the context, it will be used directly without any additional allocation
  * and will not be freed by this function.
  *
  * \param ctx Active archive writer context configured with write callback and user data.
